@@ -102,7 +102,7 @@ public sealed partial class ChangePortfolioComparisonTests
             "sha256:b8a267f080fb2d1a49397aad21277f17f0db4bab50566c498efcd742f79292b6",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(markdown));
         Assert.Equal(
-            "sha256:2f1aac031634eafdcf179760b096ec4efba408b6359c6083f7756507001b329a",
+            "sha256:21732368dac37c973d71a7b9b90fea402031e8a6c66d569de57f4785302a1865",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(findingsMarkdown));
     }
 
@@ -117,7 +117,7 @@ public sealed partial class ChangePortfolioComparisonTests
         }, BuildOptions(manifest));
         Assert.Equal("sha256:49737ca1a3d1ba8fd19127916e041857a33913fb6792c35212e15368e84a1892",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(ChangePortfolioComparisonMarkdownRenderer.Render(report)));
-        Assert.Equal("sha256:2b65585c5459496395f08dafc6eb70a9510c9e91f165ac2330212312f15bdaa6",
+        Assert.Equal("sha256:2a99144444252b839943d80fa5cc10a153db6802772daff9a96692fa78de28ec",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(ChangePortfolioComparisonMarkdownRenderer.Render(report with
             {
                 View = ChangePortfolioComparisonView.Findings,

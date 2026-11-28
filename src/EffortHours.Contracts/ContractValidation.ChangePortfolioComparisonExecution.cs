@@ -113,7 +113,8 @@ public static partial class ContractValidation
         ChangePortfolioComparisonCheckpoint checkpoint = execution.Checkpoint;
         if (checkpoint.Protocol is not (
                 "repository-evidence-checkpoint/1.0.0" or
-                ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2) ||
+                ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2 or
+                ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV3) ||
             checkpoint.HitCount < 0 || checkpoint.MissCount < 0 ||
             checkpoint.WriteCount < 0 || checkpoint.FailureCount < 0 ||
             checkpoint.ReadBytes < 0 || checkpoint.WrittenBytes < 0)
@@ -153,7 +154,8 @@ public static partial class ContractValidation
             errors.Add("Disabled checkpoints require zero counters and disabled repository dispositions.");
         }
 
-        if (checkpoint.Protocol == ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2 &&
+        if (checkpoint.Protocol is ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2 or
+                ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV3 &&
             checkpoint.MaximumBytesPerRepository !=
                 ChangePortfolioLimits.MaximumCheckpointBytesPerRepository)
         {

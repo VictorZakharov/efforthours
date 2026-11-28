@@ -20,6 +20,14 @@ may still change public contracts with explicit documentation.
   `other-producer-hits`. Existing caches miss once under the new protocol.
   Estimates remain experimental and uncalibrated.
 
+- Fix: repository-evidence checkpoints (`repository-evidence-checkpoint/1.2.0`)
+  now bind the same estimation fingerprint. They previously bound only the
+  change estimator version, so a rerun with unchanged pinned heads could reuse
+  whole-repository evidence computed before an analyzer fix (for example the
+  alpha.45 Unreal descriptor BOM fix). Earlier checkpoints miss once; repository
+  input digests and report semantics are unchanged, and the comparison report
+  schema accepts the new protocol name in its execution section.
+
 ## 0.10.0-alpha.45 - 2026-11-28
 
 - Add reviewed per-project path exclusion. Snapshot portfolio manifests

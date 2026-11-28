@@ -670,7 +670,7 @@
       "type": "object",
       "required": ["protocol", "enabled", "hitCount", "missCount", "writeCount", "failureCount"],
       "properties": {
-        "protocol": { "enum": ["repository-evidence-checkpoint/1.0.0", "repository-evidence-checkpoint/1.1.0"] },
+        "protocol": { "enum": ["repository-evidence-checkpoint/1.0.0", "repository-evidence-checkpoint/1.1.0", "repository-evidence-checkpoint/1.2.0"] },
         "enabled": { "type": "boolean" },
         "hitCount": { "type": "integer", "minimum": 0 },
         "missCount": { "type": "integer", "minimum": 0 },
