@@ -6,6 +6,20 @@ may still change public contracts with explicit documentation.
 
 ## Unreleased
 
+- `eh change portfolio` per-commit and final-delta result caches
+  (`portfolio-result-cache/1.1.0`) now bind a semantic estimation fingerprint
+  (`portfolio-estimation-fingerprint/1.0.0`) instead of the exact CLI build:
+  estimator, reconciler, final-delta, and seed-rule versions; the seed-model
+  digest; a build-time digest of every scanner, analyzer, pipeline, and seed
+  estimator file; the cached contract shape; and the .NET runtime. A release that
+  changes none of them reuses every cached result, so warm calendar refreshes
+  survive orchestration-, CLI-, and reporting-only upgrades; any analyzer, model,
+  or estimator change still misses. Warm output and semantic digests stay
+  identical to a cold run, and reports still record the current producer.
+  Entries record their producer as lineage, and stderr adds
+  `other-producer-hits`. Existing caches miss once under the new protocol.
+  Estimates remain experimental and uncalibrated.
+
 ## 0.10.0-alpha.45 - 2026-11-28
 
 - Add reviewed per-project path exclusion. Snapshot portfolio manifests

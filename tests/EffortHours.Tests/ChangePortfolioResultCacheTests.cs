@@ -199,11 +199,16 @@ public sealed partial class ChangePortfolioCommandTests
     };
 
     /// <summary>Round-trips through contract JSON, like the durable store.</summary>
-    internal sealed class MemoryResultCache(string context) : IChangePortfolioResultCache
+    internal sealed class MemoryResultCache(string context, Dictionary<string, string>? entries = null)
+        : IChangePortfolioResultCache
     {
-        private readonly Dictionary<string, string> _entries = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _entries = entries ?? new(StringComparer.Ordinal);
 
         public string Context { get; } = context;
+
+        /// <summary>Another execution context over the same stored entries, like a
+        /// later producer reading the same durable checkpoint directory.</summary>
+        public MemoryResultCache WithContext(string other) => new(other, _entries);
 
         public int Writes { get; private set; }
 

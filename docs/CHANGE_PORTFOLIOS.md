@@ -174,10 +174,11 @@ changes reuse immutable repository evidence and deterministically recalculate th
 cheap presentation cells.
 
 A repository-evidence miss no longer discards earlier analysis. Protocol
-`portfolio-result-cache/1.0.0` stores, under the checkpoint directory's `results/`
+`portfolio-result-cache/1.1.0` stores, under the checkpoint directory's `results/`
 folder, one gzip-compressed content-addressed entry per immutable commit estimate
-and per repository-day final-delta outcome. A commit key binds the exact CLI build,
-estimator version, profile, repository identity and scope/admission digests, the
+and per repository-day final-delta outcome. A commit key binds the semantic
+estimation fingerprint (below), estimator version, profile, repository identity
+and scope/admission digests, the
 full selection (base/head object IDs, commit, parent), and plan components and
 diagnostics; it deliberately excludes the selection window, contributors, and
 pinned heads, so moving a window or adding commits analyzes only commits not seen
@@ -191,6 +192,27 @@ beyond 131,072 entries or 2 GiB of compressed bytes are evicted. Reconciliation,
 normalization, and every semantic digest are unchanged, so warm and cold runs give
 identical semantic output; stderr reports per-repository commit and final-delta
 hits plus store totals. `--no-checkpoint` disables this cache too.
+
+Keys bind `portfolio-estimation-fingerprint/1.0.0` instead of the exact producer
+build, so an upgrade that changes no estimation component keeps every entry. The
+fingerprint is the change estimator, work-item, reconciler, final-delta, and
+seed-rule versions; the embedded seed-model digest; a build-time digest of every
+file of the scanner (`EffortHours.Analysis`), all ecosystem analyzers, the
+analysis pipeline (`EffortHours.Core`), and the seed estimator
+(`EffortHours.Estimation`) plus the Change/Contracts lock and project files,
+`Directory.Build.props`, and `global.json`; the contract version and a
+structural digest of the cached result types; and the .NET runtime description
+and platform family. Any analyzer or scanner edit misses even without a version
+bump. Change-side estimation, reconciliation, and final-delta code is bound only
+by its declared versions, exactly as repository-evidence checkpoints already are,
+so any change to Change estimate output must bump `ChangeEstimator.Version` (or
+the reconciler/final-delta version it affects). CLI, reporting, selection,
+provider, and other orchestration-only changes keep entries valid. Entries
+(`portfolio-result-cache-entry/1.1.0`) record the producer that computed them as
+lineage only; stderr's `other-producer-hits` counts results served from an earlier
+producer. Reports still name the current producer, and the snapshot
+`eh estimate portfolio` checkpoint keeps its stricter whole-implementation
+fingerprint because its receipts record that fingerprint as measurement identity.
 
 Checkpoint protocol `repository-evidence-checkpoint/1.1.0` additionally binds the
 privacy-safe measured repository scope. Each file is limited to 512 MiB, and
