@@ -119,8 +119,15 @@ when semantics, schemas, assumptions, or unresolved decisions change.
   uncalibrated boundary, and link to the tag-specific changelog. Inspect the
   packed `EffortHours.Tool.nuspec`; missing, mismatched, or stale release notes
   block merge and protected-environment approval.
-- Publish only the exact verified prerelease tag and artifact. After approval,
-  require a successful publish job, NuGet indexing, and a clean public-feed
+- Publish only the exact verified prerelease tag and artifact. The owner's merge
+  of the release PR is the release approval: a publish can only run from a tag on
+  a verified merged PR. So once the release PR is merged and the run's package job
+  has passed, the releasing agent approves the protected `nuget.org` deployment
+  itself (for example with
+  `gh api -X POST repos/VictorZakharov/efforthours/actions/runs/<run>/pending_deployments`).
+  Approve only that run, for the expected tag and version, after the
+  artifact's SHA-256 and packaged release notes have been checked. This does not
+  extend to merging, which stays the owner's. After approval, require a successful publish job, NuGet indexing, and a clean public-feed
   install before creating the matching GitHub prerelease.
 - Never delete or move a pushed release tag after a failed workflow. If no package
   was published, record the skipped tag, fix the release path in a new PR,
