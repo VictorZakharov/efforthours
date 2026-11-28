@@ -85,8 +85,11 @@ public sealed partial class ChangePortfolioCliTests
                     Assert.Equal(0, warm.Discovery.HistoricalPullRequestHeadCount);
                 }
             }
-            Assert.Equal(1, acquisition.FetchCount);
-            Assert.True(acquisition.FetchDrained);
+            // The one-second timeout can expire during pre-fetch Git calls on a slow runner, before the fetch
+            // starts; the incomplete report above is the contract. Any fetch that did start must have drained.
+            if (failureMode == "timeout") Assert.InRange(acquisition.FetchCount, 0, 1);
+            else Assert.Equal(1, acquisition.FetchCount);
+            Assert.Equal(acquisition.FetchCount == 1, acquisition.FetchDrained);
         }
         finally { DeleteDirectory(workspace); }
     }

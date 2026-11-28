@@ -13,7 +13,7 @@ specification.
 ## Install
 
 ```text
-dotnet tool install --global EffortHours.Tool --version 0.10.0-alpha.44
+dotnet tool install --global EffortHours.Tool --version 0.10.0-alpha.45
 eh version
 eh --help
 ```

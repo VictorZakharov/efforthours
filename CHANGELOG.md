@@ -6,6 +6,8 @@ may still change public contracts with explicit documentation.
 
 ## Unreleased
 
+## 0.10.0-alpha.45 - 2026-11-28
+
 - Add reviewed per-project path exclusion. Snapshot portfolio manifests
   (`eh estimate portfolio`) and author-period manifests (`eh change portfolio`,
   including `--bucket independent-day`) accept `exclude: [globs]` with the
