@@ -147,7 +147,10 @@ documented security emergency.
    successful validation commit.
 3. Review the uploaded artifact, SHA-256 digest, and packaged NuGet release notes,
    then approve the protected `nuget.org` environment deployment only for the
-   expected tag and version. The publish job rechecks the downloaded bytes against
+   expected tag and version. The maintainer's merge of the release PR is the
+   release decision, and a publish cannot run without one, so the releasing agent
+   approves this deployment itself once the checks above pass. The approval
+   never extends to merging. The publish job rechecks the downloaded bytes against
    that approved digest before requesting its short-lived credential.
 4. Wait for NuGet.org validation and indexing, then install from a clean location:
 
