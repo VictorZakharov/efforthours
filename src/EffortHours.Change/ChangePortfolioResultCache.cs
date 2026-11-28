@@ -13,8 +13,9 @@ namespace EffortHours.Change;
 /// </summary>
 public interface IChangePortfolioResultCache
 {
-    /// <summary>Digest of the execution identity shared by every key, such as the
-    /// build, repository scope, and admission policy.</summary>
+    /// <summary>Digest of the execution identity shared by every key: the semantic
+    /// estimation fingerprint, repository scope, and admission policy. See
+    /// <see cref="ChangePortfolioResultCacheKeys.ForContext"/>.</summary>
     public string Context { get; }
 
     public Task<ChangePortfolioCachedResult?> TryLoadAsync(string key, CancellationToken cancellationToken);
@@ -40,7 +41,35 @@ public sealed record ChangePortfolioCachedResult
 
 public static class ChangePortfolioResultCacheKeys
 {
-    public const string Protocol = "portfolio-result-cache/1.0.0";
+    public const string Protocol = "portfolio-result-cache/1.1.0";
+
+    /// <summary>Everything outside a commit's own plan that can change its estimate:
+    /// the semantic estimation fingerprint (never the producer build, so a release
+    /// that changes no estimation component keeps every entry), the repository
+    /// identity that names reports and selects path admission, and the admission
+    /// policy itself. Selection windows, contributors, and heads are deliberately
+    /// absent, so moving a window still reuses unchanged commits.</summary>
+    public static string ForContext(
+        ChangePortfolioEstimationFingerprint fingerprint,
+        string repositoryId,
+        string? scopeRepository,
+        string? gitHubRepository,
+        string? scopeProfileDigest,
+        string? admissionDigest,
+        string? scope)
+    {
+        ArgumentNullException.ThrowIfNull(fingerprint);
+        ArgumentException.ThrowIfNullOrWhiteSpace(repositoryId);
+        return TextDigest(string.Join('\n',
+            Protocol,
+            fingerprint.ComputeDigest(),
+            repositoryId,
+            scopeRepository ?? "",
+            gitHubRepository ?? "",
+            scopeProfileDigest ?? "",
+            admissionDigest ?? "",
+            scope ?? ""));
+    }
 
     /// <summary>Binds one immutable commit estimate: selection object IDs, plan
     /// components/diagnostics, repository identity, path admission, profile, and

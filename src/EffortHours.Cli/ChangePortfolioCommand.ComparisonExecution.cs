@@ -93,7 +93,7 @@ internal sealed partial class ChangePortfolioCommand
                 options.CheckpointPath ?? Path.GetFullPath(options.OutputPath!) + ".eh-checkpoint");
         ChangePortfolioResultCacheStore? results = checkpoints is null
             ? null
-            : new ChangePortfolioResultCacheStore(checkpoints.Root);
+            : new ChangePortfolioResultCacheStore(checkpoints.Root, CliVersion());
         GitPortfolioPlanner planner = new();
         List<ChangePortfolioRepositoryOutcome> outcomes = [];
         foreach (ChangeAuthorPeriodManifestRepository repository in

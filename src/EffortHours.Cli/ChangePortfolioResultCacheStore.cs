@@ -12,6 +12,11 @@ internal sealed record ChangePortfolioResultCacheEntry
 
     public required string Key { get; init; }
 
+    /// <summary>The producer build that computed the result. Lineage only: keys bind
+    /// the semantic estimation fingerprint, so another producer with the same
+    /// fingerprint may serve the entry.</summary>
+    public required string Producer { get; init; }
+
     public required ChangePortfolioCachedResult Result { get; init; }
 }
 
@@ -21,10 +26,12 @@ internal sealed record ChangePortfolioResultCacheEntry
 /// mismatched, or unreadable entries are misses. Hits refresh the entry's
 /// last-write time, and <see cref="Trim"/> evicts least recently used entries
 /// beyond fixed entry and compressed-byte bounds. Write failures never fail a run.
+/// Entries record the producer that computed them; hits from another producer are
+/// counted separately so reuse across upgrades stays visible.
 /// </summary>
 internal sealed class ChangePortfolioResultCacheStore
 {
-    public const string FormatVersion = "portfolio-result-cache-entry/1.0.0";
+    public const string FormatVersion = "portfolio-result-cache-entry/1.1.0";
     public const string DirectoryName = "results";
     public const int DefaultMaximumEntries = 131_072;
     public const long DefaultMaximumBytes = 2L * 1024 * 1024 * 1024;
@@ -36,6 +43,7 @@ internal sealed class ChangePortfolioResultCacheStore
     private readonly Lock _clockGate = new();
     private DateTime _lastStamp = DateTime.MinValue;
     private int _hits;
+    private int _otherProducerHits;
     private int _misses;
     private int _writes;
     private int _writeFailures;
@@ -43,10 +51,13 @@ internal sealed class ChangePortfolioResultCacheStore
 
     public ChangePortfolioResultCacheStore(
         string checkpointDirectory,
+        string producer,
         int maximumEntries = DefaultMaximumEntries,
         long maximumBytes = DefaultMaximumBytes)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(checkpointDirectory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(producer);
+        Producer = producer;
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumEntries);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumBytes);
         Root = Path.Combine(Path.GetFullPath(checkpointDirectory), DirectoryName);
@@ -56,11 +67,16 @@ internal sealed class ChangePortfolioResultCacheStore
 
     public string Root { get; }
 
+    public string Producer { get; }
+
     public int MaximumEntries { get; }
 
     public long MaximumBytes { get; }
 
     public int Hits => Volatile.Read(ref _hits);
+
+    /// <summary>Hits whose entry another producer build computed.</summary>
+    public int OtherProducerHits => Volatile.Read(ref _otherProducerHits);
 
     public int Misses => Volatile.Read(ref _misses);
 
@@ -143,6 +159,8 @@ internal sealed class ChangePortfolioResultCacheStore
                 throw new InvalidDataException("Result cache entry does not match its key.");
             Touch(path);
             Interlocked.Increment(ref _hits);
+            if (!string.Equals(entry.Producer, Producer, StringComparison.Ordinal))
+                Interlocked.Increment(ref _otherProducerHits);
             return entry.Result;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or
@@ -165,7 +183,7 @@ internal sealed class ChangePortfolioResultCacheStore
                 throw new InvalidOperationException("Only one valid result may be cached per key.");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             string json = ContractJson.SerializeDocument(
-                new ChangePortfolioResultCacheEntry { Key = key, Result = result }, compact: true);
+                new ChangePortfolioResultCacheEntry { Key = key, Producer = Producer, Result = result }, compact: true);
             await using (FileStream stream = new(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81_920, useAsync: true))
             await using (GZipStream gzip = new(stream, CompressionLevel.Fastest))
             await using (StreamWriter writer = new(gzip, new UTF8Encoding(false)))

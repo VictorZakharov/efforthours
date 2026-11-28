@@ -16,6 +16,8 @@
     </EmbeddedResource>
     <EmbeddedResource Include="$(IntermediateOutputPath)measurement-implementation.txt"
                       LogicalName="EffortHours.Change.MeasurementImplementation.txt" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)analysis-implementation.txt"
+                      LogicalName="EffortHours.Change.AnalysisImplementation.txt" />
   </ItemGroup>
   <Target Name="FingerprintMeasurementImplementation" BeforeTargets="PrepareResources">
     <ItemGroup>
@@ -28,6 +30,22 @@
     </GetFileHash>
     <WriteLinesToFile File="$(IntermediateOutputPath)measurement-implementation.txt"
                       Lines="@(MeasurementHash->'%(FileHash)')" Overwrite="true"
+                      WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+  </Target>
+  <!-- Scanner, analyzers, pipeline, and seed estimator only: the per-commit result
+       cache binds this instead of the whole build, so Change/CLI-only releases keep
+       cached estimates (see ChangePortfolioEstimationFingerprint). -->
+  <Target Name="FingerprintAnalysisImplementation" BeforeTargets="PrepareResources">
+    <ItemGroup>
+      <AnalysisSource Include="../EffortHours.Analysis/**/*;../EffortHours.Analyzers.*/**/*;../EffortHours.Core/**/*;../EffortHours.Estimation/**/*"
+                      Exclude="../**/obj/**;../**/bin/**" />
+      <AnalysisSource Include="../EffortHours.Contracts/packages.lock.json;../EffortHours.Contracts/*.csproj;./packages.lock.json;./*.csproj;../../Directory.Build.props;../../global.json" />
+    </ItemGroup>
+    <GetFileHash Files="@(AnalysisSource)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="AnalysisHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(IntermediateOutputPath)analysis-implementation.txt"
+                      Lines="@(AnalysisHash->'%(FileHash)')" Overwrite="true"
                       WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
   </Target>
 </Project>

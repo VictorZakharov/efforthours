@@ -11,7 +11,7 @@ public sealed class ChangePortfolioResultCacheStoreTests
         string directory = Path.Combine(Path.GetTempPath(), "eh-result-cache-" + Guid.NewGuid().ToString("N"));
         try
         {
-            ChangePortfolioResultCacheStore store = new(directory, maximumEntries: 2);
+            ChangePortfolioResultCacheStore store = new(directory, "producer-a", maximumEntries: 2);
             IChangePortfolioResultCache cache = store.ForContext("context");
             string[] keys = [Key('1'), Key('2'), Key('3')];
             foreach (string key in keys)
@@ -26,7 +26,7 @@ public sealed class ChangePortfolioResultCacheStoreTests
             Assert.NotNull(await cache.TryLoadAsync(keys[2], CancellationToken.None));
             Assert.Equal((3, 0), (store.Writes, store.WriteFailures));
 
-            ChangePortfolioResultCacheStore tiny = new(directory, maximumBytes: trim.Bytes / 2);
+            ChangePortfolioResultCacheStore tiny = new(directory, "producer-a", maximumBytes: trim.Bytes / 2);
             Assert.Equal((1, 1), (tiny.Trim(CancellationToken.None).Entries, tiny.Trim(CancellationToken.None).Entries));
             Assert.NotNull(await tiny.ForContext("context").TryLoadAsync(keys[2], CancellationToken.None));
         }
@@ -43,7 +43,7 @@ public sealed class ChangePortfolioResultCacheStoreTests
         string directory = Path.Combine(Path.GetTempPath(), "eh-result-cache-" + Guid.NewGuid().ToString("N"));
         try
         {
-            ChangePortfolioResultCacheStore store = new(directory);
+            ChangePortfolioResultCacheStore store = new(directory, "producer-a");
             IChangePortfolioResultCache cache = store.ForContext("context");
             await cache.StoreAsync(Key('a'), Rejection(Key('a')), CancellationToken.None);
             string source = Directory.EnumerateFiles(store.Root, "*.json.gz", SearchOption.AllDirectories).Single();
@@ -55,6 +55,30 @@ public sealed class ChangePortfolioResultCacheStoreTests
             Assert.Equal(1, store.Rejected);
             Assert.NotNull(await cache.TryLoadAsync(Key('a'), CancellationToken.None));
             await Assert.ThrowsAsync<ArgumentException>(() => cache.TryLoadAsync("../escape", CancellationToken.None));
+        }
+        finally
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task EntriesRecordTheirProducerAndServeLaterProducers()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "eh-result-cache-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            ChangePortfolioResultCacheStore earlier = new(directory, "0.10.0-alpha.45+aaaa");
+            await earlier.ForContext("context").StoreAsync(Key('c'), Rejection(Key('c')), CancellationToken.None);
+            ChangePortfolioResultCacheStore same = new(directory, "0.10.0-alpha.45+aaaa");
+            ChangePortfolioResultCacheStore later = new(directory, "0.10.0-alpha.46+bbbb");
+
+            Assert.NotNull(await same.ForContext("context").TryLoadAsync(Key('c'), CancellationToken.None));
+            Assert.NotNull(await later.ForContext("context").TryLoadAsync(Key('c'), CancellationToken.None));
+
+            Assert.Equal((1, 0), (same.Hits, same.OtherProducerHits));
+            Assert.Equal((1, 1, 0), (later.Hits, later.OtherProducerHits, later.Rejected));
         }
         finally
         {
