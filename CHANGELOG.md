@@ -6,6 +6,8 @@ may still change public contracts with explicit documentation.
 
 ## Unreleased
 
+## 0.10.0-alpha.46 - 2026-11-28
+
 - `eh change portfolio` per-commit and final-delta result caches
   (`portfolio-result-cache/1.1.0`) now bind a semantic estimation fingerprint
   (`portfolio-estimation-fingerprint/1.0.0`) instead of the exact CLI build:
