@@ -199,7 +199,8 @@ breakers after byte, cache, queue, checkpoint, and output bounds. Read-only
 `--preflight` validates pinned heads, measures scope without snapshot/static
 analysis, and recommends one normal or checkpointed-summary calculation without
 splitting reconciliation. Comparison checkpoint protocol
-`repository-evidence-checkpoint/1.1.0` records measured scope and read/write bytes;
+`repository-evidence-checkpoint/1.2.0` records measured scope and read/write bytes
+and binds the semantic estimation fingerprint;
 comparison reports also record exact rendered bytes. Structured execution
 resources include the four-row prepared-change queue, processor-bounded CPU/Git/
 file-inspection concurrency, actual snapshot requests, and observed peak working

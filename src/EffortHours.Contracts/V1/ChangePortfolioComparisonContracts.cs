@@ -38,6 +38,11 @@ public static class ChangePortfolioComparisonPolicies
     public const string RepositoryEvidenceCheckpointV2 =
         "repository-evidence-checkpoint/1.1.0";
 
+    /// <summary>Additionally binds the semantic estimation fingerprint, so analyzer,
+    /// scanner, model, or contract changes invalidate reused repository evidence.</summary>
+    public const string RepositoryEvidenceCheckpointV3 =
+        "repository-evidence-checkpoint/1.2.0";
+
     public const string ExclusiveContributorSeriesV1 =
         "exclusive-contributor-match-sets-with-shared-groups/1.0.0";
 
@@ -310,7 +315,7 @@ public sealed record ChangePortfolioComparisonRepositoryExecution
 public sealed record ChangePortfolioComparisonCheckpoint
 {
     public string Protocol { get; init; } =
-        ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2;
+        ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV3;
 
     public bool Enabled { get; init; }
 

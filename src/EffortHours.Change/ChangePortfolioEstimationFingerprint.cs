@@ -9,7 +9,7 @@ namespace EffortHours.Change;
 /// <summary>
 /// The semantic identity of everything inside one build that can change a cached
 /// per-commit estimate or final-delta outcome. It replaces the exact CLI build in
-/// result-cache contexts, so a release that leaves every component unchanged keeps
+/// result-cache contexts and is bound by repository-evidence checkpoints, so a release that leaves every component unchanged keeps
 /// earlier results valid, while any change to a component misses. The producer
 /// version and Change/CLI orchestration source are deliberately absent; Change-side
 /// estimation semantics are bound by the declared estimator, reconciler, and

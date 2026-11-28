@@ -15,13 +15,16 @@ internal sealed record ChangePortfolioRepositoryCheckpointLoad(
 internal sealed record ChangePortfolioRepositoryCheckpoint
 {
     public string FormatVersion { get; init; } =
-        ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2;
+        ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV3;
 
     public required string InputDigest { get; init; }
 
     public required string RepositoryId { get; init; }
 
     public required string EstimatorVersion { get; init; }
+
+    /// <summary>Semantic estimation fingerprint digest of the producer that wrote it.</summary>
+    public required string EstimationFingerprint { get; init; }
 
     public required EstimationProfile Profile { get; init; }
 
@@ -47,9 +50,15 @@ internal sealed record ChangePortfolioRepositoryCheckpointItem
     public ChangePortfolioFinalDeltaRejection? FinalDeltaRejection { get; init; }
 }
 
-internal sealed class ChangePortfolioRepositoryCheckpointStore(string directory)
+/// <summary>Atomic per-repository evidence checkpoints. Entries bind the estimator
+/// version and the semantic estimation fingerprint (never the producer build), so an
+/// upgrade that changes no estimation component reuses them and any analyzer,
+/// scanner, model, contract, or runtime change misses.</summary>
+internal sealed class ChangePortfolioRepositoryCheckpointStore(string directory, string? estimationFingerprint = null)
 {
     private readonly string _directory = ResolveDirectory(directory);
+    private readonly string _fingerprint = estimationFingerprint ??
+        ChangePortfolioEstimationFingerprint.Current.ComputeDigest();
 
     public string Root => _directory;
 
@@ -74,10 +83,11 @@ internal sealed class ChangePortfolioRepositoryCheckpointStore(string directory)
             ChangePortfolioRepositoryCheckpoint checkpoint =
                 ContractJson.Deserialize<ChangePortfolioRepositoryCheckpoint>(json);
             if (checkpoint.FormatVersion !=
-                    ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV2 ||
+                    ChangePortfolioComparisonPolicies.RepositoryEvidenceCheckpointV3 ||
                 checkpoint.InputDigest != inputDigest ||
                 checkpoint.RepositoryId != repositoryId ||
                 checkpoint.EstimatorVersion != ChangeEstimator.Version ||
+                checkpoint.EstimationFingerprint != _fingerprint ||
                 checkpoint.Profile != profile ||
                 checkpoint.Scope is null ||
                 checkpoint.Scope.RepositoryId != repositoryId ||
@@ -144,6 +154,7 @@ internal sealed class ChangePortfolioRepositoryCheckpointStore(string directory)
             InputDigest = inputDigest,
             RepositoryId = repositoryId,
             EstimatorVersion = ChangeEstimator.Version,
+            EstimationFingerprint = _fingerprint,
             Profile = profile,
             Items = [.. candidates.Select(candidate => new ChangePortfolioRepositoryCheckpointItem
             {

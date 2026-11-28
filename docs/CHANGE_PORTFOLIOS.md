@@ -167,8 +167,8 @@ portfolio total.
 Comparison mode enables atomic repository-evidence checkpoints by default at
 `<output>.eh-checkpoint`; `--checkpoint` selects another execution-only directory
 and `--no-checkpoint` disables persistence. Each entry binds one repository's
-pinned heads, the shared selection/contributor policy, profile, and estimator
-identity. A rerun reuses an exact hit without replanning or reanalysis. Changing
+pinned heads, the shared selection/contributor policy, profile, estimator
+version, and semantic estimation fingerprint (below). A rerun reuses an exact hit without replanning or reanalysis. Changing
 one pinned head invalidates only that repository's evidence; bucket/capacity/view
 changes reuse immutable repository evidence and deterministically recalculate the
 cheap presentation cells.
@@ -204,8 +204,7 @@ analysis pipeline (`EffortHours.Core`), and the seed estimator
 structural digest of the cached result types; and the .NET runtime description
 and platform family. Any analyzer or scanner edit misses even without a version
 bump. Change-side estimation, reconciliation, and final-delta code is bound only
-by its declared versions, exactly as repository-evidence checkpoints already are,
-so any change to Change estimate output must bump `ChangeEstimator.Version` (or
+by its declared versions, so any change to Change estimate output must bump `ChangeEstimator.Version` (or
 the reconciler/final-delta version it affects). CLI, reporting, selection,
 provider, and other orchestration-only changes keep entries valid. Entries
 (`portfolio-result-cache-entry/1.1.0`) record the producer that computed them as
@@ -215,7 +214,15 @@ producer. Reports still name the current producer, and the snapshot
 fingerprint because its receipts record that fingerprint as measurement identity.
 
 Checkpoint protocol `repository-evidence-checkpoint/1.1.0` additionally binds the
-privacy-safe measured repository scope. Each file is limited to 512 MiB, and
+privacy-safe measured repository scope. Protocol
+`repository-evidence-checkpoint/1.2.0` also binds the same
+`portfolio-estimation-fingerprint/1.0.0` digest as the result cache; earlier
+checkpoints bound only the estimator version, so with unchanged pinned heads they
+could reuse evidence across an analyzer fix such as Unreal analyzer `0.1.2`.
+Checkpoints written by earlier protocols or another fingerprint are misses, while
+an upgrade that changes no estimation component still reuses them. The repository
+input digest and every report digest are unchanged; only the execution section's
+checkpoint protocol names `1.2.0`. Each file is limited to 512 MiB, and
 comparison execution records exact checkpoint bytes read and written. Versioned
 comparison resources also record candidates, deterministic ledger charge,
 selected changes, projected snapshot requests, selection/analysis chunks, and
