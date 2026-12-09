@@ -140,6 +140,8 @@ release history.
   allocation, and read-only safety measurements.
 - [Reporting benchmarks](REPORT_BENCHMARKS.md) records compact-output size and
   usefulness measurements.
+- [EffortHours self-estimate](SELF_ESTIMATE.md) records the repository's
+  replacement-effort estimate and cost projection for a pinned source revision.
 - [Source-file budgets](CODE_BUDGETS.md) documents the enforced early-refactoring
   policy and ratchets.
 - [Release procedure](RELEASING.md) defines visibility, tagging, trusted NuGet
