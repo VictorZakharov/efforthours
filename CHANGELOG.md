@@ -6,6 +6,8 @@ may still change public contracts with explicit documentation.
 
 ## Unreleased
 
+## 0.10.0-alpha.47 - 2026-12-17
+
 - PR manifest items (`eh change portfolio --manifest`) accept the reviewed
   `exclude: [globs]` list (`repository-path-exclusion/1.0.0`) with the same
   validation and semantics as author-period manifests, so a whole PR can be
