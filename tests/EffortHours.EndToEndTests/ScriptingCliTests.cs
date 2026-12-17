@@ -45,7 +45,7 @@ public sealed class ScriptingCliTests
 
         using JsonDocument estimateDocument = JsonDocument.Parse(estimate.StandardOutput);
         Assert.Equal(
-            "seed-rules/0.4.0",
+            "seed-rules/0.5.0",
             estimateDocument.RootElement.GetProperty("estimatorVersion").GetString());
         Assert.Contains(
             estimateDocument.RootElement.GetProperty("categories").EnumerateArray(),
@@ -75,7 +75,7 @@ public sealed class ScriptingCliTests
         Assert.DoesNotContain(after.RootPath, result.StandardOutput, StringComparison.OrdinalIgnoreCase);
         using JsonDocument document = JsonDocument.Parse(result.StandardOutput);
         Assert.Equal(
-            "change-seed/0.23.0+seed-rules/0.4.0",
+            "change-seed/0.23.0+seed-rules/0.5.0",
             document.RootElement.GetProperty("estimatorVersion").GetString());
         Assert.Contains(
             document.RootElement.GetProperty("categories").EnumerateArray(),

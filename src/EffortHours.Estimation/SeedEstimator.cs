@@ -5,7 +5,25 @@ namespace EffortHours.Estimation;
 
 public sealed class SeedEstimator : IThreadSafeEstimator
 {
-    public const string Version = "seed-rules/0.4.0";
+    public const string Version = "seed-rules/0.5.0";
+
+    /// <summary>
+    /// The only earlier seed version that can still be reproduced. Retired and development research
+    /// candidates are defined on its reports, so the maintainer calibration tool reproduces it exactly;
+    /// product commands always use <see cref="Version"/>.
+    /// </summary>
+    public const string FrozenReproductionVersion = "seed-rules/0.4.0";
+
+    private readonly bool _frozenReproduction;
+
+    public SeedEstimator()
+    {
+    }
+
+    private SeedEstimator(bool frozenReproduction) => _frozenReproduction = frozenReproduction;
+
+    /// <summary>Creates an estimator that reproduces <see cref="FrozenReproductionVersion"/> byte for byte.</summary>
+    public static SeedEstimator CreateFrozenReproduction() => new(frozenReproduction: true);
 
     private static readonly HashSet<string> KnownEvidenceKinds =
     [
@@ -100,18 +118,25 @@ public sealed class SeedEstimator : IThreadSafeEstimator
                 nameof(evidence));
         }
 
-        SeedRuleModel model = SeedRuleCatalog.Model;
-        SeedRuleCatalogInfo modelInfo = SeedRuleCatalog.Info;
-        if (!string.Equals(modelInfo.EstimatorVersion, Version, StringComparison.Ordinal))
+        SeedRuleCatalog.LoadedSeedRuleCatalog catalog = _frozenReproduction
+            ? SeedRuleCatalog.FrozenSeedRules040
+            : SeedRuleCatalog.Current;
+        SeedRuleModel model = catalog.Model;
+        SeedRuleCatalogInfo modelInfo = catalog.Info;
+        string expectedVersion = _frozenReproduction ? FrozenReproductionVersion : Version;
+        if (!string.Equals(modelInfo.EstimatorVersion, expectedVersion, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
-                $"Seed estimator version '{Version}' does not match embedded model " +
+                $"Seed estimator version '{expectedVersion}' does not match embedded model " +
                 $"'{modelInfo.EstimatorVersion}'.");
         }
 
         SeedEvidenceIndex index = new(evidence);
         SeedWorkItemFactory itemFactory = new(model);
-        SeedCapabilityLedger ledger = new SeedCapabilityBuilder(index, itemFactory).Build(profile);
+        SeedCapabilityLedger ledger = new SeedCapabilityBuilder(
+            index,
+            itemFactory,
+            scaleScopeSetup: !_frozenReproduction).Build(profile);
         WorkItem[] representedItems = [.. ledger.Represented
             .Where(capability => capability.Profiles.Contains(profile))
             .SelectMany(itemFactory.Create)

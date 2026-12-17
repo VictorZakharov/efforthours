@@ -44,7 +44,7 @@ public sealed partial class ChangeCliTests : ChangeCliTestSupport
         Assert.Equal(0, change.ExitCode);
         Assert.True(ContractSchemaValidator.Validate(SchemaNames.ChangeEstimateReport, change.StandardOutput).IsValid);
         ChangeEstimateReport report2 = ContractJson.Deserialize<ChangeEstimateReport>(change.StandardOutput);
-        Assert.Equal("change-seed/0.23.0+seed-rules/0.4.0", report2.EstimatorVersion);
+        Assert.Equal("change-seed/0.23.0+seed-rules/0.5.0", report2.EstimatorVersion);
         Assert.True(report2.TotalEffort.Expected > 0m);
         Assert.Contains(report2.WorkItems, item => item.Title.Contains("maintained internal logic", StringComparison.Ordinal));
     }

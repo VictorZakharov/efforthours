@@ -102,7 +102,9 @@ synthetic repository states and 59 passing relational assertions. It covers
 formatting, exact-copy and conventional-exclusion behavior, package ownership,
 semantic and category directionality, templates, tests, and namesake rejection.
 This is qualitative safeguard evidence, not reviewed labels or absolute-hour
-calibration.
+calibration. Successor suite `php-0.2.0` evaluates `seed-rules/0.5.0`: the path
+repository still adds setup, but an identity-and-autoload-only package adds no
+project setup of its own. All 59 assertions pass; `php-0.1.0` remains frozen.
 
 The August 12, 2026 fresh-process synthetic million-line checkpoint used common
 scanner `0.2.9` and analyzer `0.1.0`. It analyzed 1,000,001 lines across 10,001

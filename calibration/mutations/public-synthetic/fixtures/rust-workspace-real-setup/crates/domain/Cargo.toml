@@ -1,0 +1,13 @@
+[package]
+name = "domain"
+version = "1.0.0"
+edition = "2024"
+build = "build.rs"
+
+[features]
+default = ["audit"]
+audit = []
+strict = ["audit"]
+
+[lints.rust]
+unsafe_code = "forbid"
