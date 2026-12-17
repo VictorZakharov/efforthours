@@ -195,12 +195,15 @@ jobs:
             LICENSE \
             PACKAGE_README.md \
             THIRD-PARTY-NOTICES.md \
-            models/seed-rules/0.4.0.json \
+            models/seed-rules/0.5.0.json \
             rates/us-senior-contractor/2026.1.json \
             tools/net10.0/any/efforthours.dll \
             tools/net10.0/any/efforthours.deps.json \
             tools/net10.0/any/efforthours.runtimeconfig.json; do
-            grep -Fxq "$required" <<< "$entries"
+            if ! grep -Fxq "$required" <<< "$entries"; then
+              echo "Package is missing required entry '$required'." >&2
+              exit 1
+            fi
           done
           test "$(grep -Ec '^tools/net10.0/any/[^/]+\.deps\.json$' <<< "$entries")" -eq 1
           test "$(grep -Ec '^tools/net10.0/any/[^/]+\.runtimeconfig\.json$' <<< "$entries")" -eq 1

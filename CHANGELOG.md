@@ -6,7 +6,21 @@ may still change public contracts with explicit documentation.
 
 ## Unreleased
 
-## 0.10.0-alpha.47 - 2026-12-17
+## 0.10.0-alpha.48 - 2026-12-17
+
+- Release fix: the NuGet release workflow required the packaged seed model
+  `models/seed-rules/0.4.0.json`, but the package now ships
+  `models/seed-rules/0.5.0.json`, so tag `v0.10.0-alpha.47` stopped at payload
+  inspection and nothing was published. The workflow now requires the model the
+  CLI project packs, names any missing entry, and a release-hygiene test checks
+  that the two agree. This release carries the changes listed under alpha.47.
+
+- Dependencies: the JavaScript/TypeScript parser Acornima and Acornima.Extras
+  move from 1.9.2 to 1.9.4; estimates of JavaScript repositories are unchanged.
+  Test-only packages Microsoft.NET.Test.Sdk (18.13.0) and
+  xunit.runner.visualstudio (4.0.2) are also updated.
+
+## 0.10.0-alpha.47 - 2026-12-17 (skipped, not published)
 
 - PR manifest items (`eh change portfolio --manifest`) accept the reviewed
   `exclude: [globs]` list (`repository-path-exclusion/1.0.0`) with the same
