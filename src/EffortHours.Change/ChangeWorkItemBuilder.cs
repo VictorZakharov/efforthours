@@ -79,6 +79,8 @@ internal static partial class ChangeWorkItemBuilder
                 if (WithoutTransferredGrowth(PositiveDifference(baseHours, headHours), transferred) is not
                     { } marginal)
                 {
+                    // Fully explained by moved files: the paths are accounted for, not left to the fallback.
+                    usedEvidenceIds.UnionWith(touched.Select(path => path.Id));
                     continue;
                 }
 
@@ -126,12 +128,17 @@ internal static partial class ChangeWorkItemBuilder
             else if (expectedDifference < 0m && touched.Length > 0)
             {
                 decimal removed = Math.Abs(expectedDifference) - transferred;
-                if (removed <= 0.005m)
+
+                // A moved capability's residual removal is scaled like its added remainder, without the
+                // whole-capability removal floor that would otherwise charge every renamed scope again.
+                hours = removed <= 0.005m ? Zero()
+                    : transferred > 0m ? ResidualRemovalRange(removed) : RemovalRange(removed);
+                if (hours.Expected <= 0m)
                 {
+                    usedEvidenceIds.UnionWith(touched.Select(path => path.Id));
                     continue;
                 }
 
-                hours = RemovalRange(removed);
                 rule = "capability-removal";
                 verb = "Remove or simplify";
                 reason = "Bounded removal and simplification work derived from capability context; deleted volume " +

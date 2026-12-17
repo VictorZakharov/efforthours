@@ -37,10 +37,18 @@ may still change public contracts with explicit documentation.
   new workspace crates was charged as new internal logic and tests in every new
   crate plus removal at the source, although no logic was written or deleted.
   Moved bytes now pair the source shrink with the target growth within byte-share
-  bounds, and same-name content-similar moves carry `move-lineage:*` tags so only
-  their retained bytes transfer. On a synthetic four-module workspace split the
-  estimate falls from 17.75/32.80/61.25 to 14.28/24.31/44.28 hours (24.5/45.1/82.5
-  to 17.23/30.12/54.56 when each moved file also gets a one-line edit). Seed priors
+  bounds, and content-similar moves carry `move-lineage:*` tags so only their
+  retained bytes transfer. Similar moves are found by file name or by a rename
+  token learned from the change (a whole project renamed from `Old.App` to
+  `New.App`, including its project file, type-named files, and namespaces), and
+  .NET project-file scopes own their project directory. On a synthetic four-module
+  workspace split the estimate falls from 17.75/32.80/61.25 to 14.03/23.81/43.28
+  hours (24.5/45.1/82.5 to 16.28/28.11/50.71 when each moved file also gets a
+  one-line edit). Renaming the EffortHours product and all its projects (commit
+  `33652fb`, 176 renames and 16 renamed project/solution files) falls from
+  545.25/1,017.75/1,863.25 to 26.93/47.81/92.41 hours; a synthetic .NET project
+  rename falls from 21.60 to 6.42 expected hours, below the 17.00 hours of writing
+  it. Seed priors
   are unchanged, so each new crate still carries its documented setup and design
   work, and repository estimates of a split workspace still charge per-scope
   priors. Estimates remain experimental and uncalibrated.

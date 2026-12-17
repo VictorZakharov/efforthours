@@ -640,12 +640,14 @@ Version 0.23.0 is a structural correctness revision under the same exception as
 0.20.0 and 0.21.x. Code moved between capabilities of one category was charged
 as an added capability marginal at its target and as a removal at its source,
 although no logic was written or deleted. Moved bytes now pair the source shrink
-with the target growth within byte-share bounds, and same-name content-similar
-moves carry explicit lineage so only their retained bytes transfer. No seed prior,
-frozen label, sealed partition, or admitted rule changes; per-scope setup and
-architecture for added scopes keep their documented priors. On a public synthetic
-four-module Rust workspace split the Change estimate falls from 17.75/32.80/61.25
-to 14.28/24.31/44.28 hours (low/expected/high), almost entirely moved production
+with the target growth within byte-share bounds, and content-similar moves found
+by file name or by a learned rename token carry explicit lineage so only their
+retained bytes transfer; .NET project-file scopes own their project directory.
+No seed prior, frozen label, sealed partition, or admitted rule changes; per-scope
+setup and architecture for added scopes keep their documented priors. On a public
+synthetic four-module Rust workspace split the Change estimate falls from
+17.75/32.80/61.25 to 14.03/23.81/43.28 hours (low/expected/high), almost entirely
+moved production
 and unit-test logic; the remaining value is new crate setup and design, workspace
 configuration, and change-level work. Repository estimates of a split workspace
 still charge seed per-scope priors for each crate, which is an owner model

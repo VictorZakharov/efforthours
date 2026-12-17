@@ -395,21 +395,34 @@ Version 0.23.0 also stops a move from being charged twice at capability level.
 When moved files leave one capability and land in another capability of the same
 category (for example, modules split from one Rust crate into new workspace
 crates), the shrink of the source capability and the growth of the target are
-paired. Each side's transferable share is bounded by the moved bytes relative to
-the other represented changed bytes in its scope, and the paired amount is
-neither added nor removed again; only the net remainder is represented, with an
-explanatory reason on the work item. Exact blob moves transfer all their bytes.
-A removed and an added file with the same name, sizes within a factor of two, and
-at least half of their trimmed non-blank lines in common are paired as an edited
-move: the added path is still analyzed as represented work and carries
-`move-lineage:from:<path id>` and `move-lineage:retained-bytes:<n>` tags (the
-removed path carries `move-lineage:to:<path id>`), and only its retained bytes
-can transfer. That pairing is bounded (1 MiB per file, 4,096 comparisons per
-change) and needs source bodies; bodyless evidence keeps exact moves only.
-Setup and architecture for a genuinely added or removed scope are unchanged
-documented priors, so each new crate still carries its seed setup and design
-work; real new logic and real deletions outside the paired transfer remain
-represented.
+paired. A capability owns a moved path when its own evidence names that file or
+when its scope directory is the deepest containing one; a scope that names a
+file, such as a .NET project file, owns that file's directory. Each side's
+transferable share is bounded by the moved bytes relative to the other
+represented changed bytes in its scope, and the paired amount is neither added
+nor removed again; only the net remainder is represented, with an explanatory
+reason on the work item. A residual removal after a transfer is scaled like the
+added remainder, without the 0.5-hour whole-capability removal floor, and paths
+fully explained by a transfer are not charged again as fallback artifacts. Exact
+blob moves transfer all their bytes.
+
+A removed and an added file are paired as an edited move when their sizes are
+within a factor of two and at least half of their trimmed non-blank line bytes
+are in common. Candidates share a file name, or match after a rename token: an
+identifier that at least two same-name path pairs rename (for example
+`Acme` -> `Contoso` when `src/Acme.Billing/` becomes `src/Contoso.Billing/`).
+That token also renames `Acme.Billing.csproj` and `AcmeBillingService.cs`, and
+it is applied to the removed text before comparison, so namespace and project
+references rewritten by the rename count as retained. At most four tokens are
+learned per change. The added path is still analyzed as represented work and
+carries `move-lineage:from:<path id>` and `move-lineage:retained-bytes:<n>` tags
+(the removed path carries `move-lineage:to:<path id>`). Its retained bytes are
+the retained share of trimmed line bytes applied to the real file size, so
+indentation is neither new nor deleted code, and only those bytes can transfer.
+The pairing is bounded (1 MiB per file, 4,096 comparisons per change) and needs
+source bodies; bodyless evidence keeps exact moves only. Setup and architecture
+for a genuinely added or removed scope follow the repository seed rule, and real
+new logic and real deletions outside the paired transfer remain represented.
 
 The implemented C/C++ `change-seed/0.18.0` signature may ignore ordinary layout and non-documentation
 comments while preserving documentation, preprocessing directives and replacement

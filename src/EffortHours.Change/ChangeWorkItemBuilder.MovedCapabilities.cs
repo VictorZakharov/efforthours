@@ -118,18 +118,23 @@ internal static partial class ChangeWorkItemBuilder
             System.Globalization.CultureInfo.InvariantCulture,
             out long bytes) ? bytes : 0L;
 
-    /// <summary>The deepest-scope capabilities of a candidate set whose scope directory owns the path.</summary>
+    /// <summary>
+    /// The capabilities of a candidate set that own the path: those whose own evidence covers it, and the deepest
+    /// whose scope directory contains it. A scope that names a file, such as a .NET project file, owns that file's
+    /// directory.
+    /// </summary>
     private static IEnumerable<Capability> ScopeOwners(IReadOnlyList<Capability> candidates, string path)
     {
-        Capability[] owners = [.. candidates.Where(capability => OwnsPath(capability.Scope, path))];
-        if (owners.Length == 0)
-        {
-            return [];
-        }
-
-        int depth = owners.Max(capability => ScopeDepth(capability.Scope));
-        return owners.Where(capability => ScopeDepth(capability.Scope) == depth);
+        Capability[] owners = [.. candidates.Where(capability => OwnsPath(ScopeDirectory(capability), path))];
+        int depth = owners.Length == 0 ? -1 : owners.Max(capability => ScopeDepth(ScopeDirectory(capability)));
+        return candidates.Where(capability => capability.Paths.Contains(path) ||
+            (OwnsPath(ScopeDirectory(capability), path) && ScopeDepth(ScopeDirectory(capability)) == depth));
     }
+
+    private static string ScopeDirectory(Capability capability) =>
+        capability.Paths.Contains(capability.Scope) && capability.Scope.LastIndexOf('/') is var slash
+            ? slash < 0 ? "." : capability.Scope[..slash]
+            : capability.Scope;
 
     private static bool OwnsPath(string scope, string path) =>
         scope is "." or "" || path.StartsWith(scope.TrimEnd('/') + "/", StringComparison.Ordinal);
