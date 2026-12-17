@@ -100,6 +100,20 @@ function Assert-E2eCases {
     }
 }
 
+# A peer has started once a runner picked it up. Queued, waiting, pending, requested,
+# and not-yet-listed peers are still waiting for a runner, which hosted macOS capacity
+# can delay for many minutes, so that time must not count against the peer deadline.
+function Test-E2ePeersStarted {
+    param([object[]] $Jobs, [string] $OperatingSystem, [int] $Count)
+    for ($index = 1; $index -lt $Count; $index++) {
+        $name = "E2E shard ($OperatingSystem, $index)"
+        $matches = @($Jobs | Where-Object { $_.name -ceq $name })
+        if ($matches.Count -ne 1) { return $false }
+        if ($matches[0].status -cin @("queued", "waiting", "pending", "requested")) { return $false }
+    }
+    return $true
+}
+
 function Test-E2ePeersCompleted {
     param([object[]] $Jobs, [string] $OperatingSystem, [int] $Count)
     $complete = $true
