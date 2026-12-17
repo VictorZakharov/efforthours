@@ -66,8 +66,8 @@ duplicated here.
 
 | Package | Version | License | Project |
 | --- | --- | --- | --- |
-| Acornima | 1.9.2 | BSD-3-Clause | <https://github.com/adams85/acornima> |
-| Acornima.Extras | 1.9.2 | BSD-3-Clause | <https://github.com/adams85/acornima> |
+| Acornima | 1.9.4 | BSD-3-Clause | <https://github.com/adams85/acornima> |
+| Acornima.Extras | 1.9.4 | BSD-3-Clause | <https://github.com/adams85/acornima> |
 | JsonSchema.Net | 8.0.5 | MIT | <https://github.com/gregsdennis/json-everything> |
 | JsonPointer.Net | 6.0.1 | MIT | <https://github.com/gregsdennis/json-everything> |
 | Json.More.Net | 2.2.0 | MIT | <https://github.com/gregsdennis/json-everything> |
@@ -82,7 +82,7 @@ binary package terms as well as API compatibility.
 
 ### Acornima and Acornima.Extras license
 
-The following license applies to Acornima and Acornima.Extras 1.9.2. Both NuGet
+The following license applies to Acornima and Acornima.Extras 1.9.4. Both NuGet
 packages identify source commit `b4508e06c520493d798064dc172ad472e44968ce`.
 
 Copyright (c) Adam Simon. All rights reserved.
@@ -116,11 +116,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 | Package | Version | License |
 | --- | --- | --- |
-| Microsoft.NET.Test.Sdk | 18.12.0 | MIT |
-| Microsoft.CodeCoverage | 18.12.0 | MIT |
+| Microsoft.NET.Test.Sdk | 18.13.0 | MIT |
+| Microsoft.CodeCoverage | 18.13.0 | MIT |
 | Microsoft.CodeAnalysis.Analyzers | 5.9.0 | MIT |
-| Microsoft.TestPlatform.ObjectModel | 18.12.0 | MIT |
-| Microsoft.TestPlatform.TestHost | 18.12.0 | MIT |
+| Microsoft.TestPlatform.ObjectModel | 18.13.0 | MIT |
+| Microsoft.TestPlatform.TestHost | 18.13.0 | MIT |
 | xunit | 2.9.3 | Apache-2.0 |
 | xunit.abstractions | 2.0.3 | Apache-2.0, with MIT-licensed imported portions noted by the project |
 | xunit.analyzers | 1.18.0 | Apache-2.0 |
@@ -128,7 +128,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 | xunit.core | 2.9.3 | Apache-2.0 |
 | xunit.extensibility.core | 2.9.3 | Apache-2.0 |
 | xunit.extensibility.execution | 2.9.3 | Apache-2.0 |
-| xunit.runner.visualstudio | 4.0.1 | Apache-2.0 |
+| xunit.runner.visualstudio | 4.0.2 | Apache-2.0 |
 
 These packages are used to build or test EffortHours and are not shipped as runtime
 dependencies of the EffortHours global-tool package unless a future package layout
