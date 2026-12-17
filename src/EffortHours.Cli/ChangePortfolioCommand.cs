@@ -196,7 +196,7 @@ internal sealed partial class ChangePortfolioCommand
         IReadOnlyList<ResolvedChangePortfolioManifestItem> manifest =
             await _loadManifest(options.ManifestPath!, cancellationToken)
                 .ConfigureAwait(false);
-        List<(ChangePortfolioManifestItem Item, GitChangePlan Plan)> planned = [];
+        List<(ChangePortfolioManifestItem Item, GitChangePlan Plan, ChangePortfolioPathExclusion? Exclusion)> planned = [];
         ChangePortfolioRepositoryMap repositories = new();
         foreach (ResolvedChangePortfolioManifestItem resolved in manifest)
         {
@@ -215,7 +215,9 @@ internal sealed partial class ChangePortfolioCommand
                     options.FetchMissing,
                     cancellationToken).ConfigureAwait(false);
             repositories.Add(item.RepositoryId, plan.RepositoryPath);
-            planned.Add((item, plan));
+            (plan, ChangePortfolioPathExclusion? exclusion) =
+                await ApplyManifestExclusionAsync(item, plan, cancellationToken).ConfigureAwait(false);
+            planned.Add((item, plan, exclusion));
         }
 
         ChangePortfolioEstimateBatch estimate =
@@ -235,6 +237,7 @@ internal sealed partial class ChangePortfolioCommand
                 SelectorId = item.Id,
                 Report = report,
                 Attribution = PullRequestAttribution(),
+                PathExclusion = planned[index].Exclusion,
             });
         }
 

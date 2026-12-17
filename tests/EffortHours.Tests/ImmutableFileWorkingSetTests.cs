@@ -150,7 +150,7 @@ public sealed partial class ImmutableFileWorkingSetTests
             System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(
                 string.Join('\n', inner.Files.OrderBy(pair => pair.Key, StringComparer.Ordinal)
                     .Select(pair => pair.Key + (System.IO.Path.GetFileName(pair.Key) is ".gitignore" or ".efforthoursignore"
-                        ? "\0" + Convert.ToHexString(pair.Value) : string.Empty))))));
+                        ? "\0" + pair.Value.ContentId : string.Empty))))));
         public string GetFullPath(string path) => inner.GetFullPath(path);
         public bool DirectoryExists(string path) => inner.DirectoryExists(path);
         public bool FileExists(string path) => inner.FileExists(path);

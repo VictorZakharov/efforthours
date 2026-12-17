@@ -59,7 +59,7 @@ public sealed partial class PublicReleaseHygieneTests
         Assert.Contains("eh docs show getting-started", readme, StringComparison.Ordinal);
         Assert.Contains("eh docs show benchmarks", readme, StringComparison.Ordinal);
         Assert.DoesNotContain("#one-million-line-performance-checkpoints", readme, StringComparison.Ordinal);
-        Assert.Contains("change-seed/0.22.0", readme, StringComparison.Ordinal);
+        Assert.Contains("change-seed/0.23.0", readme, StringComparison.Ordinal);
 
         Assert.Contains("## Supported analyzers", readme, StringComparison.Ordinal);
         Assert.Contains("### Shared static-analysis boundary", readme, StringComparison.Ordinal);

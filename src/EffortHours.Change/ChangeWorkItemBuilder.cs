@@ -15,7 +15,7 @@ internal sealed record ChangeWorkItemResult(
 
 internal static partial class ChangeWorkItemBuilder
 {
-    public const string EstimatorVersion = "change-seed/0.22.0";
+    public const string EstimatorVersion = "change-seed/0.23.0";
 
     public static ChangeWorkItemResult Build(
         ChangeSelection selection,
@@ -39,6 +39,8 @@ internal static partial class ChangeWorkItemBuilder
         HashSet<EffortCategory> comprehensionCategories = [];
         List<WorkItem> items = [];
         BudgetBridge bridge = new(baseCapabilities, headCapabilities);
+        Dictionary<string, decimal> transfers = MovedCapabilityTransfers(
+            changeEvidence, baseCapabilities, headCapabilities);
         int unboundGrowthCapabilities = 0;
 
         foreach (string capabilityId in baseCapabilities.Keys
@@ -59,6 +61,7 @@ internal static partial class ChangeWorkItemBuilder
             string? verb = null;
             string? reason = null;
             decimal retainedGrowth = 0m;
+            decimal transferred = transfers.GetValueOrDefault(capabilityId);
 
             if (!SupportsCapabilityDelta(source.Category, baseCapability, headCapability))
             {
@@ -73,7 +76,12 @@ internal static partial class ChangeWorkItemBuilder
                     continue;
                 }
 
-                EffortRange marginal = PositiveDifference(baseHours, headHours);
+                if (WithoutTransferredGrowth(PositiveDifference(baseHours, headHours), transferred) is not
+                    { } marginal)
+                {
+                    continue;
+                }
+
                 ChangePathEvidence[] logicalCandidates = touched;
                 bool modifiesExistingArtifact = logicalCandidates.Any(path =>
                     path.Status == ChangePathStatus.Modified);
@@ -117,7 +125,13 @@ internal static partial class ChangeWorkItemBuilder
             }
             else if (expectedDifference < 0m && touched.Length > 0)
             {
-                hours = RemovalRange(Math.Abs(expectedDifference));
+                decimal removed = Math.Abs(expectedDifference) - transferred;
+                if (removed <= 0.005m)
+                {
+                    continue;
+                }
+
+                hours = RemovalRange(removed);
                 rule = "capability-removal";
                 verb = "Remove or simplify";
                 reason = "Bounded removal and simplification work derived from capability context; deleted volume " +
@@ -149,6 +163,13 @@ internal static partial class ChangeWorkItemBuilder
             if (hours is null || hours.Expected <= 0m || rule is null || verb is null || reason is null)
             {
                 continue;
+            }
+
+            if (transferred > 0m)
+            {
+                reason += " Moved files transferred existing evidence between this capability and another of the " +
+                    "same category; the paired transfer is neither added nor removed again, and only the net " +
+                    "remainder is represented.";
             }
 
             string[] evidenceIds = [.. touched.Select(path => path.Id)

@@ -22,11 +22,11 @@ internal static class SnapshotPortfolioExclusion
         List<string> admitted = [];
         int excludedFiles = 0;
         long excludedBytes = 0;
-        foreach ((string path, byte[] bytes) in archive.Files)
+        foreach ((string path, GitArchiveFile file) in archive.Files)
         {
             if (!exclusion.Excludes(path)) { admitted.Add(path); continue; }
             excludedFiles++;
-            excludedBytes += bytes.LongLength;
+            excludedBytes += file.Length;
         }
         if (admitted.Count == 0) throw Empty();
         // Projection keeps the archive's content IDs; excluded bytes never reach the scanner.

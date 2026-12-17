@@ -3,7 +3,7 @@
 ## Status
 
 Unreal analyzer `0.1.2`, common scanner `0.2.17`, and Change estimator
-`change-seed/0.22.0+seed-rules/0.4.0` admit Unreal Engine projects and plugins.
+`change-seed/0.23.0+seed-rules/0.4.0` admit Unreal Engine projects and plugins.
 This is a bounded inventory and size-inference analyzer, not an Unreal package
 parser. Repository and Unreal Change estimates remain experimental and
 uncalibrated. The `seed-rules/0.4.0` artifact and all numerical priors are

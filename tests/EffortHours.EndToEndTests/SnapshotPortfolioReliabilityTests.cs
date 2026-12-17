@@ -163,7 +163,7 @@ public sealed partial class SnapshotPortfolioCliTests : ChangeCliTestSupport
         await repository.GitAsync("config", "filter.unsafe.smudge", "touch target-filter-executed");
         await repository.GitAsync("config", "filter.unsafe.required", "true");
         GitArchiveSnapshot archive = await new GitClient().OpenArchiveAsync(repository.RootPath, head);
-        Assert.Equal("exact body\n", Encoding.UTF8.GetString(archive.Files["body.txt"]));
+        Assert.Equal("exact body\n", Encoding.UTF8.GetString(await archive.ReadFileAsync("body.txt")));
         Assert.False(File.Exists(Path.Combine(repository.RootPath, "target-filter-executed")));
         string info = Path.Combine(repository.RootPath, ".git", "info", "attributes");
         await File.WriteAllTextAsync(info, "*.txt export-ignore\n", Encoding.UTF8);

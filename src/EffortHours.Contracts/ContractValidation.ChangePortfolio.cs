@@ -51,6 +51,12 @@ public static partial class ContractValidation
                     errors);
             }
 
+            if (item.Exclude is not null)
+            {
+                errors.AddRange(RepositoryPathExclusion.Validate(item.Exclude)
+                    .Select(error => $"Manifest item '{item.Id}' exclude: {error}"));
+            }
+
             if (!ids.Add(item.Id))
             {
                 errors.Add($"Portfolio manifest item ID '{item.Id}' is duplicated.");
@@ -119,6 +125,14 @@ public static partial class ContractValidation
             RequireText(item.EvidenceDigest, $"portfolioItem[{item.Id}].evidenceDigest", errors);
             RequireText(item.PatchDigest, $"portfolioItem[{item.Id}].patchDigest", errors);
             ValidateChangeSelection(item.Selection, errors);
+            if (item.PathExclusion is { } exclusion &&
+                (exclusion.Policy != RepositoryPathExclusion.Policy || exclusion.ExcludedHeadFileCount < 0 ||
+                    exclusion.Digest.Length != 71 || !exclusion.Digest.StartsWith("sha256:", StringComparison.Ordinal) ||
+                    report.Selection.Kind != ChangePortfolioSelectionKind.PullRequests || !report.Selection.ManifestBased))
+            {
+                errors.Add($"portfolioItem[{item.Id}].pathExclusion must disclose a reviewed manifest exclusion policy, digest, and nonnegative count.");
+            }
+
             ValidateRange(item.IsolatedEffort, $"portfolioItem[{item.Id}].isolatedEffort", errors);
             ValidatePortfolioCategories(
                 item.Categories,

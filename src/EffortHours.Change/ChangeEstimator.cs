@@ -29,7 +29,7 @@ public sealed partial class ChangeEstimator
     // Bump whenever Change estimate output changes: repository-evidence checkpoints
     // and the portfolio result cache (ChangePortfolioEstimationFingerprint) reuse
     // results across builds that keep this version.
-    public const string Version = "change-seed/0.22.0+seed-rules/0.4.0";
+    public const string Version = "change-seed/0.23.0+seed-rules/0.4.0";
     public const int FullSnapshotAnalysisFileLimit = 0;
 
     private readonly IEstimator _repositoryEstimator;

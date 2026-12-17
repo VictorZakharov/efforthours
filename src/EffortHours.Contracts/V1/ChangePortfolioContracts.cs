@@ -29,6 +29,26 @@ public sealed record ChangePortfolioManifestItem
     public required string PullRequest { get; init; }
 
     public string? GitHubRepository { get; init; }
+
+    /// <summary>
+    /// Reviewed repository-relative globs (<c>repository-path-exclusion/1.0.0</c>) never admitted into this
+    /// pull request's base, head, or final delta.
+    /// </summary>
+    public IReadOnlyList<string>? Exclude { get; init; }
+}
+
+/// <summary>
+/// Report disclosure of a reviewed path exclusion applied to one portfolio item: the policy and the digest of its
+/// sorted globs. The globs themselves are execution inputs, like repository paths, and are not reported.
+/// </summary>
+public sealed record ChangePortfolioPathExclusion
+{
+    public string Policy { get; init; } = Contracts.RepositoryPathExclusion.Policy;
+
+    public required string Digest { get; init; }
+
+    /// <summary>Files at the selected head that the exclusion kept out of the estimate.</summary>
+    public required int ExcludedHeadFileCount { get; init; }
 }
 
 public sealed record ChangePortfolioAuthorPeriodSelection
@@ -165,6 +185,8 @@ public sealed record ChangePortfolioItemEstimate
     public string? DuplicateOfItemId { get; init; }
 
     public ChangePortfolioExactComposition? ExactComposition { get; init; }
+
+    public ChangePortfolioPathExclusion? PathExclusion { get; init; }
 
     public IReadOnlyList<string> UncertaintyReasons { get; init; } = [];
 }

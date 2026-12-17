@@ -21,11 +21,11 @@ public sealed partial class SnapshotPortfolioRunner
         catch (Exception e) when (e is InvalidDataException or IOException or ExternalCommandException)
         { throw new SnapshotPlanningException("invalid-archive", e.Message, inner: e); }
         Interlocked.Increment(ref _exports);
-        Interlocked.Add(ref _gitReadBytes, archive.Files.Sum(f => f.Value.LongLength));
+        Interlocked.Add(ref _gitReadBytes, archive.Files.Sum(f => f.Value.Length));
         (archive, SnapshotExclusionSummary? excluded) = SnapshotPortfolioExclusion.Admit(archive, exclusion);
         archive = archive.WithArtifactCache(projectArtifacts.Cache);
         SnapshotMeasurementReceipt whole = await MeasureAsync(archive, archive.Files.Count, 0, identity,
-            project.VendorManifest, options, token, excluded).ConfigureAwait(false);
+            project.VendorManifest, options, token, excluded, ArchiveSourceEntries.Summary(archive)).ConfigureAwait(false);
         string wholeKey = BindingKey(commit, identity, "");
         SnapshotStoredBinding wholeBinding = new(wholeKey, "", whole.Id, []);
         wholeBinding = wholeBinding with { Digest = SnapshotPortfolioStore.BindingDigest(wholeBinding) };
@@ -66,14 +66,14 @@ public sealed partial class SnapshotPortfolioRunner
 
     private async Task<SnapshotMeasurementReceipt> MeasureAsync(GitArchiveSnapshot snapshot, int selected, int context,
         MeasurementIdentity identity, ReviewedVendorManifest? vendor, SnapshotPortfolioRunOptions options, CancellationToken token,
-        SnapshotExclusionSummary? exclusion = null)
+        SnapshotExclusionSummary? exclusion = null, SnapshotSourceEntrySummary? sourceEntries = null)
     {
-        string key = SnapshotPortfolioStore.MeasurementKey(snapshot.InputDigest, identity, selected, context, exclusion);
+        string key = SnapshotPortfolioStore.MeasurementKey(snapshot.InputDigest, identity, selected, context, exclusion, sourceEntries);
         SnapshotReceiptReference? reference = await store.LoadAsync<SnapshotReceiptReference>("measurements", key, token).ConfigureAwait(false);
         SnapshotMeasurementReceipt? cached = reference is null ? null : await store.ReceiptAsync(reference.ReceiptId, token).ConfigureAwait(false);
         if (cached is not null && cached.InputDigest == snapshot.InputDigest && cached.Measurement == identity &&
             cached.SelectedFileCount == selected && cached.ContextFileCount == context &&
-            SnapshotPortfolioExclusion.Same(cached.Exclusion, exclusion))
+            SnapshotPortfolioExclusion.Same(cached.Exclusion, exclusion) && cached.SourceEntries == sourceEntries)
         {
             _receipts[cached.Id] = cached;
             Interlocked.Increment(ref _receiptHits);
@@ -97,6 +97,7 @@ public sealed partial class SnapshotPortfolioRunner
             DirectoryIds = SnapshotPortfolioDiagnostics.DirectoryIds(snapshot.Files.Keys),
             MaintainedBodies = SnapshotPortfolioDiagnostics.Bodies(snapshot, evidence),
             Exclusion = exclusion,
+            SourceEntries = sourceEntries,
         };
         receipt = receipt with { Id = SnapshotPortfolioValidation.ReceiptId(receipt) };
         SnapshotPortfolioValidation.Validate(receipt);

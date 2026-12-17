@@ -154,7 +154,7 @@ public sealed partial class SnapshotPortfolioCliTests : ChangeCliTestSupport
         string head = await SnapshotCommitAtAsync(repository, "attributes", "2026-02-15T12:00:00Z");
         GitArchiveSnapshot archive = await new GitClient().OpenArchiveAsync(repository.RootPath, head);
         Assert.DoesNotContain("omitted.js", archive.Files.Keys);
-        Assert.Equal(head + "\n", Encoding.UTF8.GetString(archive.Files["substitution.txt"]));
+        Assert.Equal(head + "\n", Encoding.UTF8.GetString(await archive.ReadFileAsync("substitution.txt")));
         ProcessResult local = await RunCliAsync("estimate", repository.RootPath, "--revision", head, "--no-rate");
         Assert.True(local.ExitCode == 0, local.StandardError);
         RepositoryEvidence evidence = await new RepositoryAnalysisPipeline(archive).ScanAsync(archive.RootPath);
