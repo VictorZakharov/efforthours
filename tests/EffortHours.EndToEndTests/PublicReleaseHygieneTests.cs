@@ -174,7 +174,11 @@ public sealed partial class PublicReleaseHygieneTests
         Assert.DoesNotContain("dotnet test", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("dotnet build", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("--force-evaluate", preview, StringComparison.Ordinal);
-        Assert.Contains("models/seed-rules/0.4.0.json", preview, StringComparison.Ordinal);
+        string[] packedModels = PackedSeedModels(root);
+        Assert.NotEmpty(packedModels);
+        string[] requiredModels = [.. RequiredSeedModel().Matches(preview).Select(match => match.Value)];
+        Assert.Equal(packedModels, requiredModels);
+        Assert.Contains("Package is missing required entry", preview, StringComparison.Ordinal);
         Assert.Contains("efforthours.deps.json", preview, StringComparison.Ordinal);
         Assert.Contains("efforthours.runtimeconfig.json", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("secrets.", preview, StringComparison.Ordinal);
@@ -327,6 +331,18 @@ public sealed partial class PublicReleaseHygieneTests
         }
     }
 
+    private static string[] PackedSeedModels(string root) =>
+    [
+        .. XDocument.Load(Path.Combine(root, "src", "EffortHours.Cli", "EffortHours.Cli.csproj"))
+            .Descendants()
+            .Where(element => element.Name.LocalName == "None" &&
+                (string?)element.Attribute("Pack") == "true" &&
+                (string?)element.Attribute("PackagePath") == "models/seed-rules/")
+            .Select(element => "models/seed-rules/" +
+                Path.GetFileName((string)element.Attribute("Include")!))
+            .Order(StringComparer.Ordinal),
+    ];
+
     private static string Property(XDocument document, string name) =>
         document.Descendants(name).Single().Value.Trim();
 
@@ -364,4 +380,9 @@ public sealed partial class PublicReleaseHygieneTests
         @"\[[^\]]+\]\((?<target>[^)]+)\)",
         RegexOptions.CultureInvariant)]
     private static partial Regex MarkdownLink();
+
+    [GeneratedRegex(
+        @"models/seed-rules/[0-9.]+\.json",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex RequiredSeedModel();
 }
