@@ -209,8 +209,11 @@ the full-solution cache. Locked restore still runs in every job; no
 project build outputs or previous validation results are cached. Cold caches and
 hosted runner queues can increase total latency.
 
-The first shard polls only its current-attempt platform peer jobs, with a bounded
-transport wait, then verifies every receipt. It fails on API/download errors,
+The first shard polls only its current-attempt platform peer jobs, then verifies
+every receipt. Peers get 10 minutes to finish once every one of them has started
+on a runner; time a peer spends queued for a hosted runner (macOS capacity is
+shared across concurrent runs) does not count, and the whole wait is capped at
+60 minutes. It fails on API/download errors,
 failed/cancelled peers or incomplete coverage. Verification runs inside that
 existing runner; separate verification jobs cannot add another runner queue to
 the critical path. Aggregate packaging still depends on the entire E2E matrix.

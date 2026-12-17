@@ -199,6 +199,44 @@ public sealed class E2eShardVerificationTests : ChangeCliTestSupport
     }
 
     [Theory]
+    [InlineData("queued", false)]
+    [InlineData("waiting", false)]
+    [InlineData("missing", false)]
+    [InlineData("in_progress", true)]
+    [InlineData("completed", true)]
+    public async Task PeerWaitDeadlineStartsOnlyAfterEveryPeerHasARunner(string status, bool started)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "efforthours-peer-tests", Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(directory);
+            var jobs = new List<object> { new { name = "E2E shard (macos-latest, 1)", status = "in_progress", conclusion = (string?)null } };
+            if (status != "missing")
+                jobs.Add(new { name = "E2E shard (macos-latest, 2)", status, conclusion = (string?)null });
+            string data = Path.Combine(directory, "jobs.json");
+            await File.WriteAllTextAsync(data, JsonSerializer.Serialize(jobs), Encoding.UTF8);
+            string script = Path.Combine(directory, "check.ps1");
+            await File.WriteAllTextAsync(script, """
+                param([string] $Root, [string] $Data)
+                . (Join-Path $Root "eng/e2e-shard-common.ps1")
+                $jobs = @(Get-Content -LiteralPath $Data -Raw -Encoding utf8 | ConvertFrom-Json)
+                Test-E2ePeersStarted -Jobs $jobs -OperatingSystem "macos-latest" -Count 3
+                """, Encoding.UTF8);
+            string root = FindRepositoryRoot();
+            var start = StartInfo("pwsh", root);
+            foreach (string argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-File", script, root, data })
+                start.ArgumentList.Add(argument);
+            ProcessResult result = await RunAsync(start);
+            Assert.True(result.ExitCode == 0, result.StandardError);
+            Assert.Equal(started ? "True" : "False", result.StandardOutput.Trim());
+        }
+        finally
+        {
+            DeleteDirectory(directory);
+        }
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task SdkSelectionHonorsGlobalJsonAndReportsSetupFallback(bool compatible)
