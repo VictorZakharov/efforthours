@@ -31,7 +31,7 @@ internal static partial class ExternalCommand
         }
         catch
         {
-            TryKill(process);
+            KillAndWait(process);
             throw;
         }
 
@@ -82,5 +82,23 @@ internal static partial class ExternalCommand
         return process;
     }
 
-    internal static void Kill(Process process) => TryKill(process);
+    internal static void Kill(Process process) => KillAndWait(process);
+
+    /// <summary>
+    /// Kills the process tree and waits briefly for it to exit, so a stopped command no longer holds its working
+    /// directory (Windows keeps the directory in use until the process is gone).
+    /// </summary>
+    private static void KillAndWait(Process process)
+    {
+        TryKill(process);
+        try
+        {
+            process.WaitForExit(KilledProcessExitWaitMilliseconds);
+        }
+        catch (InvalidOperationException)
+        {
+        }
+    }
+
+    private const int KilledProcessExitWaitMilliseconds = 5_000;
 }
