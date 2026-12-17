@@ -79,6 +79,8 @@ internal static partial class ChangeEvidenceBuilder
         int unchanged = baseFiles.Count - modified.Count - removed.Count;
 
         List<PathCandidate> moved = PairExactMoves(removed, added);
+        IReadOnlyList<SimilarMove> similarMoves = await PairSimilarMovesAsync(
+            removed, added, baseSnapshot, headSnapshot, cancellationToken).ConfigureAwait(false);
         IReadOnlyDictionary<string, int> baseObjectIds = ContentObjectCounts(
             baseSnapshot,
             baseFiles.Values);
@@ -190,6 +192,7 @@ internal static partial class ChangeEvidenceBuilder
             bool represented = classification == ChangePathClassification.Represented;
             string[] tags = [.. sourceTags
                 .Concat(normalizationTags)
+                .Concat(SimilarMoveTags(selection, candidate, similarMoves))
                 .Append($"status:{Kebab(candidate.Status)}")
                 .Append($"classification:{Kebab(classification)}")
                 .Distinct(StringComparer.Ordinal)

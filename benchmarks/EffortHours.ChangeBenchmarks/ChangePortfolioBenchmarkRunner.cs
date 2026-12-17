@@ -204,6 +204,7 @@ internal static partial class ChangePortfolioBenchmarkRunner
                 combined.Json,
                 reordered.Json,
                 StringComparison.Ordinal),
+            ReorderedReportDifference = FirstDifference(combined.Json, reordered.Json),
             RepositoryScopedSharedObject = combined.Plan.Items.Count(item =>
                 string.Equals(
                     item.Plan.Selection.Head.ObjectId,
@@ -396,4 +397,23 @@ internal static partial class ChangePortfolioBenchmarkRunner
         TimeSpan Elapsed,
         TimeSpan Cpu,
         ChangePortfolioExecutionStatistics Statistics);
+
+    private static string? FirstDifference(string expected, string actual)
+    {
+        int length = Math.Min(expected.Length, actual.Length);
+        int index = 0;
+        while (index < length && expected[index] == actual[index])
+        {
+            index++;
+        }
+
+        if (index == length && expected.Length == actual.Length)
+        {
+            return null;
+        }
+
+        int start = Math.Max(0, index - 160);
+        string Around(string text) => text[start..Math.Min(text.Length, index + 160)];
+        return $"differs at character {index}: combined '{Around(expected)}' reordered '{Around(actual)}'.";
+    }
 }

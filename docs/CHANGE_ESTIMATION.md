@@ -9,7 +9,7 @@ directories; and two saved repository-evidence bundles. Portfolio reconciliation
 supports repeated PRs, multi-repository manifests, and bounded author-period
 selection under the separate `CHANGE_PORTFOLIOS.md` contract.
 
-Current source reports use `change-seed/0.22.0+seed-rules/0.4.0`. The model remains
+Current source reports use `change-seed/0.23.0+seed-rules/0.4.0`. The model remains
 experimental and is not empirically production-validated. Only the documented
 0.6.0 Stage A subset has passed a model-authored logical gate for eligible
 4-to-32-hour changes; later ecosystem extensions preserve those admitted rules but
@@ -26,6 +26,10 @@ range audits, final-delta reconciliation, and stable explanation lineage. Exact
 versions and historical diagnostics remain in `CHANGELOG.md`,
 `CHANGE_MODEL_ADMISSION.md`, and the immutable artifacts under
 `calibration/changes/`.
+
+Version 0.23.0 pairs moved code across capabilities as described under final-delta
+normalization below, so a code split into new scopes no longer charges the moved
+code as both new and removed logic.
 
 Version 0.22.0 admits Unreal Engine project scopes under `UNREAL_ANALYSIS.md`.
 Before/after snapshots include size-inferred Unreal graph structure, so growth in
@@ -387,6 +391,39 @@ meaningful ordering remain significant; invalid or oversized content fails close
 Exact blob moves are excluded from body implementation effort. Path-sensitive
 integration work is included only when separate analyzer evidence supports it.
 
+Version 0.23.0 also stops a move from being charged twice at capability level.
+When moved files leave one capability and land in another capability of the same
+category (for example, modules split from one Rust crate into new workspace
+crates), the shrink of the source capability and the growth of the target are
+paired. A capability owns a moved path when its own evidence names that file or
+when its scope directory is the deepest containing one; a scope that names a
+file, such as a .NET project file, owns that file's directory. Each side's
+transferable share is bounded by the moved bytes relative to the other
+represented changed bytes in its scope, and the paired amount is neither added
+nor removed again; only the net remainder is represented, with an explanatory
+reason on the work item. A residual removal after a transfer is scaled like the
+added remainder, without the 0.5-hour whole-capability removal floor, and paths
+fully explained by a transfer are not charged again as fallback artifacts. Exact
+blob moves transfer all their bytes.
+
+A removed and an added file are paired as an edited move when their sizes are
+within a factor of two and at least half of their trimmed non-blank line bytes
+are in common. Candidates share a file name, or match after a rename token: an
+identifier that at least two same-name path pairs rename (for example
+`Acme` -> `Contoso` when `src/Acme.Billing/` becomes `src/Contoso.Billing/`).
+That token also renames `Acme.Billing.csproj` and `AcmeBillingService.cs`, and
+it is applied to the removed text before comparison, so namespace and project
+references rewritten by the rename count as retained. At most four tokens are
+learned per change. The added path is still analyzed as represented work and
+carries `move-lineage:from:<path id>` and `move-lineage:retained-bytes:<n>` tags
+(the removed path carries `move-lineage:to:<path id>`). Its retained bytes are
+the retained share of trimmed line bytes applied to the real file size, so
+indentation is neither new nor deleted code, and only those bytes can transfer.
+The pairing is bounded (1 MiB per file, 4,096 comparisons per change) and needs
+source bodies; bodyless evidence keeps exact moves only. Setup and architecture
+for a genuinely added or removed scope follow the repository seed rule, and real
+new logic and real deletions outside the paired transfer remain represented.
+
 The implemented C/C++ `change-seed/0.18.0` signature may ignore ordinary layout and non-documentation
 comments while preserving documentation, preprocessing directives and replacement
 tokens, identifiers, operators, delimiters, literals, raw strings, attributes,
@@ -605,8 +642,8 @@ verification, and post-EHE pricing. They emit neither local repository paths nor
 source excerpts.
 
 The current source Change estimator identity is
-`change-seed/0.22.0+seed-rules/0.4.0`; the portfolio reconciler identity is
-`change-portfolio/0.6.5+change-seed/0.22.0+seed-rules/0.4.0`. Declared rewrite
+`change-seed/0.23.0+seed-rules/0.4.0`; the portfolio reconciler identity is
+`change-portfolio/0.6.5+change-seed/0.23.0+seed-rules/0.4.0`. Declared rewrite
 event allocation is an explicit portfolio policy, not a new source estimator or
 broader model admission. The earlier 0.6.0
 Change identity alone passed the experimental Stage A logical gate, and that

@@ -87,7 +87,7 @@ public sealed class SnapshotAreaUnrealContextTests
             new RepositoryScanOptions { ContextOnlyPaths = snapshot.ContextOnlyPaths });
 
     private static GitArchiveSnapshot Select(GitArchiveSnapshot snapshot, IEnumerable<string> paths) =>
-        new(paths.ToDictionary(path => path, path => snapshot.Files[path], StringComparer.Ordinal));
+        new(ArchiveBytes.Of(snapshot, paths));
 
     private static decimal Nodes(RepositoryEvidence evidence) => evidence.Facts
         .Where(fact => fact.Id.StartsWith("unreal:graph:", StringComparison.Ordinal))

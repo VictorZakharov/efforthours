@@ -17,6 +17,9 @@ public sealed record ChangePortfolioCandidate
     public ChangePortfolioFinalDelta? FinalDelta { get; init; }
 
     public ChangePortfolioFinalDeltaRejection? FinalDeltaRejection { get; init; }
+
+    /// <summary>Disclosure of the reviewed path exclusion applied to this candidate, if any.</summary>
+    public ChangePortfolioPathExclusion? PathExclusion { get; init; }
 }
 
 internal sealed class ChangePortfolioItemDraft

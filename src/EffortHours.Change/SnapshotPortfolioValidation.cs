@@ -79,6 +79,9 @@ public static partial class SnapshotPortfolioValidation
                 exclusion.Digest != receipt.Measurement.ExclusionDigest || exclusion.ExcludedFileCount < 0 || exclusion.ExcludedBytes < 0)
                 throw new InvalidDataException("Receipt exclusion summary does not match its measurement identity.");
         }
+        if (receipt.SourceEntries is { } entries && (entries.LinkCount < 0 || entries.SkippedSubmoduleCount < 0 ||
+            entries.LinkCount + entries.SkippedSubmoduleCount == 0))
+            throw new InvalidDataException("Receipt source-entry summary must record at least one link or submodule.");
         RequireRange(receipt.Hours);
         if (receipt.Categories.Select(c => c.Category).Distinct().Count() != receipt.Categories.Count)
             throw new InvalidDataException("Receipt category totals are duplicated.");

@@ -77,6 +77,15 @@ public static partial class ChangePortfolioMarkdownRenderer
         }
 
         AppendPullRequestVerification(markdown, report.Items);
+        ChangePortfolioItemEstimate[] excluded = [.. report.Items.Where(item => item.PathExclusion is not null)];
+        if (excluded.Length > 0)
+        {
+            markdown.AppendLine();
+            markdown.Append("Reviewed path exclusion (`").Append(excluded[0].PathExclusion!.Policy)
+                .Append("`) kept ").Append(excluded.Sum(item => item.PathExclusion!.ExcludedHeadFileCount))
+                .Append(" head file(s) out of ").Append(excluded.Length)
+                .AppendLine(" manifest item(s); excluded paths never enter their base, head, or final delta.");
+        }
 
         markdown.AppendLine();
         markdown.AppendLine("Allocations sum exactly to normalized expected EHE. They are structural attribution, not timesheet or personal-credit entries.");

@@ -24,7 +24,7 @@ internal static class SnapshotPortfolioDiagnostics
         .Where(f => !f.Tags.Any(t => t is "classification:generated" or "classification:vendored" or "classification:minified" or "classification:test" or "content:binary"))
         .Where(f => Path.GetExtension(f.Scope).ToLowerInvariant() is ".cs" or ".js" or ".jsx" or ".ts" or ".tsx" or ".gd" or
             ".py" or ".go" or ".java" or ".kt" or ".rs" or ".php" or ".c" or ".cpp" or ".h")
-        .Select(f => new SnapshotBodyFingerprint(SnapshotMeasurementIdentity.Hash(snapshot.Files[f.Scope]), snapshot.Files[f.Scope].LongLength))
+        .Select(f => new SnapshotBodyFingerprint(snapshot.Files[f.Scope].ContentId, snapshot.Files[f.Scope].Length))
         .Distinct().OrderBy(b => b.Digest, StringComparer.Ordinal)];
 
     public static IReadOnlyList<SnapshotSharedSourceReview> SharedBodies(IReadOnlyList<SnapshotProjectResult> projects,

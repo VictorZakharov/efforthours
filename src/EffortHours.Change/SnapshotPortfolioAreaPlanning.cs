@@ -17,7 +17,8 @@ internal static class SnapshotPortfolioAreaPlanning
         GitArchiveSnapshot pathsOnly;
         try
         {
-            pathsOnly = new(inventory.Where(f => !f.IsLink && !f.IsSubmodule)
+            // Links are archived as unfollowed link entries; submodule contents are not archived.
+            pathsOnly = new(inventory.Where(f => !f.IsSubmodule)
                 .ToDictionary(f => f.Path, _ => Array.Empty<byte>(), StringComparer.Ordinal));
         }
         catch (InvalidDataException e) { throw new SnapshotPlanningException("invalid-archive", e.Message, inner: e); }

@@ -90,6 +90,20 @@ public sealed record SnapshotMeasurementReceipt
     public IReadOnlyList<SnapshotBodyFingerprint> MaintainedBodies { get; init; } = [];
     public string Maturity { get; init; } = "experimental-uncalibrated";
     public SnapshotExclusionSummary? Exclusion { get; init; }
+
+    /// <summary>Whole-snapshot symbolic links kept as unfollowed entries and submodules skipped; absent when none.</summary>
+    public SnapshotSourceEntrySummary? SourceEntries { get; init; }
+}
+
+/// <summary>
+/// Archive source entries a whole-snapshot receipt admitted without valuing: symbolic links (kept as their target
+/// text and excluded by the scanner as filesystem links, never followed) and submodules (gitlinks, skipped).
+/// </summary>
+public sealed record SnapshotSourceEntrySummary
+{
+    public required int LinkCount { get; init; }
+
+    public required int SkippedSubmoduleCount { get; init; }
 }
 
 /// <summary>What a whole-snapshot receipt left out: the reviewed globs and the archived files/bytes they matched.</summary>

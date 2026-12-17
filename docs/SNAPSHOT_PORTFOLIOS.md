@@ -77,7 +77,9 @@ known immutable pin and safe period/area IDs. Structured issues distinguish
 `missing-object-or-ref`, `shallow-history`, `invalid-area-definition`,
 `unmatched-selector`, `empty-owned-area`, `invalid-archive`,
 `unsupported-source-entry`, and `incompatible-measurement-identity`; old saved
-plans may retain the former `missing-history-or-head` value. Selector text, source
+plans may retain the former `missing-history-or-head` value. Links and submodules
+no longer produce `unsupported-source-entry`; the value remains valid only in
+older saved plans. Selector text, source
 paths, and provider locators stay out of public plans. Expected adapter input errors
 exit with invalid-input code 3 and an actionable stderr message.
 
@@ -191,8 +193,19 @@ and `core.eol=lf` on every host. Global/system attributes are disabled. Mutable
 filters are disabled before archive conversion. No target tool or code executes.
 
 Archive entries remain in a bounded virtual read-only filesystem; there is no
-worktree materialization. Links, submodules, special entries, traversal, duplicate
-portable paths, and empty archives fail closed. Source refs, index, worktree, and
+worktree materialization. The archive is streamed rather than collected as one
+bounded Git output. Small files, link targets, and attribute-converted content are
+retained in memory under the retained-bytes bound (`--archive-mib`, default 256);
+a regular file over 1 MiB whose archived bytes hash to its inventory blob is not
+retained and is read from Git on demand, so large media no longer exhausts the
+bound. A symbolic link is kept as an unfollowed entry whose bytes are its target
+text; the scanner excludes it as a filesystem link, so it is never resolved or
+valued. A submodule is skipped: its commit is not part of the selected tree.
+Snapshots with links or submodules report diagnostic `FB5109` for revision
+estimates and a receipt `sourceEntries` summary (link and skipped-submodule
+counts, which also bind the measurement key) for portfolio measurements. Hard
+links, devices, other special entries, traversal, duplicate portable paths, and
+empty archives still fail closed. Source refs, index, worktree, and
 FETCH_HEAD stay untouched. Reports/checkpoints must be outside measured source
 repositories. Source paths never enter public portfolio reports.
 
@@ -442,7 +455,7 @@ area definitions and actual measured inputs remain digest-bound.
 Limits include 256 projects, 256 areas/project, 64 selectors/area, 100,000 archived
 files, 128-MiB history accounting, at most two simultaneous project sessions,
 configurable archive/checkpoint/output/memory budgets, and a cancellable deadline.
-Defaults are one concurrent project session, 256-MiB export, 512-MiB checkpoint, 32-MiB output,
+Defaults are one concurrent project session, 256-MiB retained archive content, 512-MiB checkpoint, 32-MiB output,
 2-GiB observed process working set, and 3,600 seconds. A sampled memory budget
 cancels a run; it is not an exact allocator quota. Git children are hidden on
 Windows. Timing/memory thresholds never gate ordinary CI.

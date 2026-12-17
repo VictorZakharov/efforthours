@@ -83,6 +83,12 @@ internal static partial class ChangeWorkItemBuilder
         return RangeFromExpected(expected, 0.62m);
     }
 
+    private static EffortRange ResidualRemovalRange(decimal removedCapabilityExpected)
+    {
+        decimal expected = RoundQuarter(Math.Min(removedCapabilityExpected * 0.25m, 16m));
+        return expected <= 0m ? Zero() : RangeFromExpected(expected, 0.62m);
+    }
+
     private static EffortRange ModificationRange(
         EffortCategory category,
         ChangePathEvidence[] paths)

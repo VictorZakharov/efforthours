@@ -63,7 +63,8 @@ internal sealed class RepositoryInputLoader
             string root = await _git.ResolveRepositoryRootAsync(selection.InputPath!, cancellationToken).ConfigureAwait(false);
             string commit = await _git.ResolveCommitAsync(root, selection.Revision, cancellationToken).ConfigureAwait(false);
             GitArchiveSnapshot archive = await _git.OpenArchiveAsync(root, commit, cancellationToken: cancellationToken).ConfigureAwait(false);
-            RepositoryEvidence evidence = await _scannerFactory(archive).ScanAsync(archive.RootPath, scanOptions, cancellationToken).ConfigureAwait(false);
+            RepositoryEvidence evidence = ArchiveSourceEntries.Disclose(archive,
+                await _scannerFactory(archive).ScanAsync(archive.RootPath, scanOptions, cancellationToken).ConfigureAwait(false));
             return new RepositoryInputContext(evidence, new HostReviewSourceContext(archive.RootPath, archive));
         }
 
@@ -105,7 +106,8 @@ internal sealed class RepositoryInputLoader
         {
             GitArchiveSnapshot archive = await _git.OpenArchiveAsync(head.RepositoryPath, head.ObjectId,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
-            RepositoryEvidence evidence = await _scannerFactory(archive).ScanAsync(archive.RootPath, scanOptions, cancellationToken).ConfigureAwait(false);
+            RepositoryEvidence evidence = ArchiveSourceEntries.Disclose(archive,
+                await _scannerFactory(archive).ScanAsync(archive.RootPath, scanOptions, cancellationToken).ConfigureAwait(false));
             return new RepositoryInputContext(evidence, new HostReviewSourceContext(archive.RootPath, archive));
         }
         IChangeSnapshot snapshot = await _git.OpenSnapshotAsync(

@@ -1,4 +1,5 @@
 using System.Text;
+using EffortHours.Change;
 using EffortHours.Contracts;
 using EffortHours.Contracts.V1;
 
@@ -7,24 +8,41 @@ namespace EffortHours.EndToEndTests;
 public sealed partial class SnapshotPortfolioCliTests : ChangeCliTestSupport
 {
     [Fact]
-    public async Task SnapshotPreflightRejectsSubmoduleWithoutExportOrPrivatePathDisclosure()
+    public async Task SnapshotSkipsSubmodulesAndKeepsLinksAsUnfollowedDisclosedEntries()
     {
         using GitFixture repository = await SnapshotFixtureAsync();
         string head = await repository.GitAsync("rev-parse", "HEAD");
         await repository.GitAsync("update-index", "--add", "--cacheinfo", "160000," + head + ",private-component");
-        // Commit the index directly: ordinary 'add --all' would remove the synthetic gitlink.
-        await repository.GitAsync("-c", "core.hooksPath=", "commit", "--quiet", "-m", "synthetic gitlink");
+        repository.WriteText("link-target.tmp", "../outside-secret");
+        string link = await repository.GitAsync("hash-object", "-w", "link-target.tmp");
+        File.Delete(Path.Combine(repository.RootPath, "link-target.tmp"));
+        await repository.GitAsync("update-index", "--add", "--cacheinfo", "120000," + link + ",src/escape");
+        // Commit the index directly: ordinary 'add --all' would remove the synthetic gitlink and link.
+        await CommitIndexAtAsync(repository, "synthetic gitlink and link", "2026-02-15T12:00:00Z");
         using GitFixture execution = await GitFixture.CreateAsync();
         (string manifest, string local, string checkpoint) = WriteSnapshotInputs(execution.RootPath, repository.RootPath);
         ProcessResult plan = await RunCliAsync("estimate", "portfolio", "--manifest", manifest, "--local", local,
             "--checkpoint", checkpoint, "--preflight", "--no-rate");
         Assert.True(plan.ExitCode == 0, plan.StandardError);
-        SnapshotPortfolioReport result = ContractJson.Deserialize<SnapshotPortfolioReport>(plan.StandardOutput);
-        Assert.Contains(result.Projects[0].Periods, p => p.PlanningIssue == "unsupported-source-entry");
-        Assert.Equal(0, result.Telemetry.Exports);
-        Assert.Equal(0, result.Telemetry.EstimatorCalls);
-        Assert.DoesNotContain("private-component", plan.StandardOutput, StringComparison.Ordinal);
-        Assert.False(Directory.Exists(checkpoint));
+        Assert.DoesNotContain(ContractJson.Deserialize<SnapshotPortfolioReport>(plan.StandardOutput).Projects[0].Periods,
+            p => p.PlanningIssue == "unsupported-source-entry");
+        ProcessResult measured = await SnapshotRunAsync(manifest, local, checkpoint);
+        Assert.True(measured.ExitCode == 0, measured.StandardError);
+        SnapshotPortfolioReport result = ContractJson.Deserialize<SnapshotPortfolioReport>(measured.StandardOutput);
+        Assert.Contains(result.Receipts, r => r.SourceEntries is { LinkCount: 1, SkippedSubmoduleCount: 1 });
+        Assert.DoesNotContain("private-component", measured.StandardOutput, StringComparison.Ordinal);
+        Assert.DoesNotContain("outside-secret", measured.StandardOutput, StringComparison.Ordinal);
+        SnapshotPortfolioValidation.Validate(result);
+    }
+
+    private static async Task CommitIndexAtAsync(GitFixture repository, string message, string timestamp)
+    {
+        System.Diagnostics.ProcessStartInfo start = StartInfo("git", repository.RootPath);
+        start.Environment["GIT_AUTHOR_DATE"] = timestamp;
+        start.Environment["GIT_COMMITTER_DATE"] = timestamp;
+        foreach (string arg in new[] { "-c", "core.hooksPath=", "commit", "--quiet", "-m", message }) start.ArgumentList.Add(arg);
+        ProcessResult commit = await RunAsync(start);
+        Assert.True(commit.ExitCode == 0, commit.StandardError);
     }
 
     [Fact]

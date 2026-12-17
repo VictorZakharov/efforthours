@@ -6,6 +6,53 @@ may still change public contracts with explicit documentation.
 
 ## Unreleased
 
+- PR manifest items (`eh change portfolio --manifest`) accept the reviewed
+  `exclude: [globs]` list (`repository-path-exclusion/1.0.0`) with the same
+  validation and semantics as author-period manifests, so a whole PR can be
+  priced without its generated output or media. Exclusion is admission for the
+  item's base, head, and final delta, binds the item's evidence digest, and is
+  disclosed per item as `pathExclusion` (policy, digest, excluded head-file
+  count) and in Markdown; globs never appear in reports, and an exclusion that
+  admits no head file fails instead of estimating zero. On a synthetic PR with a
+  one-file C# edit plus a generated JavaScript bundle and an audio asset, the
+  estimate falls from 27.25/59.75/111.75 to 1.00/2.00/4.00 hours, equal to the
+  own-code-only PR.
+
+- Fix: archive snapshots (`eh estimate --revision` and snapshot portfolios)
+  no longer fail on symbolic links or submodules, and no longer hit a fixed
+  256-MB Git output cap. Links are kept as unfollowed entries holding only their
+  target text and are excluded from valuation as filesystem links; submodules
+  are skipped. Both are disclosed (diagnostic `FB5109`; receipt `sourceEntries`
+  counts, which bind the measurement key). The archive is streamed: large files
+  whose archived bytes match their Git blob are read from Git on demand instead
+  of being held in memory, and `--archive-mib` now bounds only retained content
+  (small files, link targets, attribute-converted text). A 300-MB revision with
+  large binary assets now estimates in about 2.4 seconds at an 82-MiB peak
+  working set, equal to the working-tree estimate; a revision with a link and a
+  submodule now estimates instead of exiting with an internal error. Snapshot
+  plans no longer report `unsupported-source-entry` for links or submodules.
+
+- Fix: Change `change-seed/0.23.0` no longer charges code moved between
+  capabilities of one category twice. Splitting modules of one Rust crate into
+  new workspace crates was charged as new internal logic and tests in every new
+  crate plus removal at the source, although no logic was written or deleted.
+  Moved bytes now pair the source shrink with the target growth within byte-share
+  bounds, and content-similar moves carry `move-lineage:*` tags so only their
+  retained bytes transfer. Similar moves are found by file name or by a rename
+  token learned from the change (a whole project renamed from `Old.App` to
+  `New.App`, including its project file, type-named files, and namespaces), and
+  .NET project-file scopes own their project directory. On a synthetic four-module
+  workspace split the estimate falls from 17.75/32.80/61.25 to 14.03/23.81/43.28
+  hours (24.5/45.1/82.5 to 16.28/28.11/50.71 when each moved file also gets a
+  one-line edit). Renaming the EffortHours product and all its projects (commit
+  `33652fb`, 176 renames and 16 renamed project/solution files) falls from
+  545.25/1,017.75/1,863.25 to 26.93/47.81/92.41 hours; a synthetic .NET project
+  rename falls from 21.60 to 6.42 expected hours, below the 17.00 hours of writing
+  it. Seed priors
+  are unchanged, so each new crate still carries its documented setup and design
+  work, and repository estimates of a split workspace still charge per-scope
+  priors. Estimates remain experimental and uncalibrated.
+
 ## 0.10.0-alpha.46 - 2026-11-28
 
 - `eh change portfolio` per-commit and final-delta result caches

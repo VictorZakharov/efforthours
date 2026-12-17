@@ -249,7 +249,7 @@ internal static class SnapshotPortfolioCommand
           --upgrade <rebuild|new-epoch>     Explicit incompatible-series migration
           --concurrency <1|2>              Bound simultaneous project sessions (default: 1)
           --timeout-seconds <n>            Run deadline (default: 3600)
-          --archive-mib <n>                Per-export bound (default: 256, maximum: 512)
+          --archive-mib <n>                Retained archive bytes per export (default: 256, maximum: 512)
           --checkpoint-mib <n>             Private retained-byte budget (default: 512)
           --memory-mib <n>                 Observed process bound (default: 2048)
           --output-mib <n>                 Output budget (default: 32, maximum: 32)

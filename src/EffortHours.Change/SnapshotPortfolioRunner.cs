@@ -212,8 +212,6 @@ public sealed partial class SnapshotPortfolioRunner(SnapshotPortfolioStore store
                     IReadOnlyList<ChangeSnapshotFile> inventory = cachedInventory.Files;
                     if (inventory.Count > 100_000 || inventory.Select(f => f.Path).Distinct(StringComparer.OrdinalIgnoreCase).Count() != inventory.Count)
                         throw new SnapshotPlanningException("invalid-archive", "Snapshot file-count limit or portable path uniqueness was violated.");
-                    if (inventory.Any(f => f.IsLink || f.IsSubmodule))
-                        throw new SnapshotPlanningException("unsupported-source-entry", "Snapshot contains a link or submodule; archive policy rejects these entries.");
                     IReadOnlyList<ChangeSnapshotFile> admitted = SnapshotPortfolioExclusion.Admit(inventory, exclusion);
                     bool attributes = cachedInventory.Attributes;
                     string treeKey = BindingKey(selected.TreeObjectId! + (attributes ? selected.CommitObjectId : ""), identity, selectedAreasDigest);

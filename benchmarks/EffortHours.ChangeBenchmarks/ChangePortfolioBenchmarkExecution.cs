@@ -55,6 +55,9 @@ internal sealed record ChangePortfolioBenchmarkExecution
 
     public required bool ReorderedReportBytesEquivalent { get; init; }
 
+    /// <summary>Where the reordered report first differs, with nearby report text; null when they are equal.</summary>
+    public string? ReorderedReportDifference { get; init; }
+
     public required bool RepositoryScopedSharedObject { get; init; }
 
     public required bool FullyOverlappingHeadsPreserved { get; init; }

@@ -94,14 +94,14 @@ public sealed class SnapshotPortfolioTests
             ("web/main.js", "import express from 'express'; const app = express(); app.get('/hello', (req, res) => res.send('hello'));"),
             (".gitignore", "ignored.js\n"), ("README.md", "# Synthetic app\n"));
         RepositoryAnalysisArtifactCache shared = new();
-        GitArchiveSnapshot reusable = new(snapshot.Files, shared);
+        GitArchiveSnapshot reusable = new(ArchiveBytes.Of(snapshot), shared);
         _ = await new RepositoryAnalysisPipeline(reusable, analysisArtifactCache: shared).ScanAsync(reusable.RootPath);
         IReadOnlyList<SnapshotAreaInput> areas = SnapshotAreaPartition.Partition(reusable,
             [new() { Id = "web", Include = ["web/**"] }, new() { Id = "rest", Include = ["**"] }]);
         foreach (SnapshotAreaInput area in areas)
         {
             RepositoryEvidence warm = await new RepositoryAnalysisPipeline(area.Snapshot, analysisArtifactCache: shared).ScanAsync(area.Snapshot.RootPath);
-            GitArchiveSnapshot cold = new(area.Snapshot.Files);
+            GitArchiveSnapshot cold = new(ArchiveBytes.Of(area.Snapshot));
             RepositoryEvidence separate = await new RepositoryAnalysisPipeline(cold).ScanAsync(cold.RootPath);
             Assert.Equal(ContractJson.Serialize(separate), ContractJson.Serialize(warm));
             Assert.Equal(ContractJson.Serialize(new SeedEstimator().Estimate(separate, EstimationProfile.Implementation)),
@@ -139,7 +139,7 @@ public sealed class SnapshotPortfolioTests
             foreach (SnapshotAreaInput area in SnapshotAreaPartition.Partition(warm,
                 [new() { Id = "web", Include = ["web/**"] }, new() { Id = "rest", Include = ["**"] }]))
             {
-                GitArchiveSnapshot standalone = new(area.Snapshot.Files);
+                GitArchiveSnapshot standalone = new(ArchiveBytes.Of(area.Snapshot));
                 Assert.Equal(standalone.InputDigest, area.Snapshot.InputDigest);
                 Assert.Same(shared, area.Snapshot.AnalysisArtifactCache);
                 Assert.Equal(ContractJson.Serialize(await new RepositoryAnalysisPipeline(standalone).ScanAsync(standalone.RootPath)),

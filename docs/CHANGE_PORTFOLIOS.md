@@ -1038,6 +1038,21 @@ scope admission.
   "exclude": ["Content/Market/Character/**", "Content/Template/**"] }
 ```
 
+A pull-request manifest item (`eh change portfolio --manifest`) accepts the same
+`exclude` list with the same validation, so a whole PR can be priced without its
+generated output or media. Exclusion is applied as admission before the item's
+base, head, and final delta are analyzed; it composes with `--scope engineering`.
+The sorted list binds the item's admission digest and therefore its evidence
+digest. Each excluded item reports `pathExclusion` with the policy, the exclusion
+digest, and the number of head files kept out; the Markdown report states how many
+items used an exclusion. Globs never appear in reports. If the head admits no
+file, the item fails rather than estimating zero.
+
+```json
+{ "id": "example-pr", "repositoryId": "example", "pullRequest": "42",
+  "gitHubRepository": "owner/repo", "exclude": ["web/pkg/**", "assets/audio/**"] }
+```
+
 ## Explicit external workday projection
 
 A maintainer-authorized opt-in `eh change allocate-days` surface consumes a
