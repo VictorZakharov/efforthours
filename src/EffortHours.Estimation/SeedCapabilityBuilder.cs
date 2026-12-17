@@ -9,7 +9,8 @@ internal sealed record SeedCapabilityLedger(
 
 internal sealed partial class SeedCapabilityBuilder(
     SeedEvidenceIndex index,
-    SeedWorkItemFactory workItemFactory)
+    SeedWorkItemFactory workItemFactory,
+    bool scaleScopeSetup = true)
 {
     private static readonly EstimationProfile[] BothProfiles =
         [EstimationProfile.Implementation, EstimationProfile.Recreation];
@@ -146,6 +147,12 @@ internal sealed partial class SeedCapabilityBuilder(
                 configurations.Any(fact => fact.Tags.Contains(
                     "reference:unresolved",
                     StringComparer.Ordinal));
+            decimal setupScale = SetupScale(scope, SetupSignals(scope, targetFrameworks, configurationOptions));
+            if (setupScale == 0m)
+            {
+                continue;
+            }
+
             capabilities.Add(new CapabilityUnit
             {
                 Id = $"scope:{scope.Id}:project-setup",
@@ -154,7 +161,7 @@ internal sealed partial class SeedCapabilityBuilder(
                 Scope = scope.Scope,
                 Quantity = 1m,
                 Drivers = Drivers(
-                    ("scopes", 1m),
+                    ("scopes", setupScale),
                     ("target-frameworks", targetFrameworks),
                     ("dependencies", dependencies),
                     ("configuration-options", configurationOptions)),
@@ -186,7 +193,8 @@ internal sealed partial class SeedCapabilityBuilder(
                 .Distinct(StringComparer.Ordinal)
                 .Count();
             EvidenceFact[] evidence = Evidence(_index.ScopeEvidence(scope), semantic, references);
-            capabilities.Add(new CapabilityUnit
+            decimal designScale = DesignScale(scope, boundaryFamilies, references.Length);
+            if (designScale > 0m) capabilities.Add(new CapabilityUnit
             {
                 Id = $"scope:{scope.Id}:architecture",
                 RuleId = "architecture-design",
@@ -194,7 +202,7 @@ internal sealed partial class SeedCapabilityBuilder(
                 Scope = scope.Scope,
                 Quantity = 1m,
                 Drivers = Drivers(
-                    ("production-scopes", 1m),
+                    ("production-scopes", designScale),
                     ("boundary-families", boundaryFamilies),
                     ("reference-edges", references.Length)),
                 Complexity = boundaryFamilies >= 5 ? ComplexityLevel.High : ComplexityLevel.Moderate,

@@ -20,7 +20,7 @@ public sealed class LogicalCandidateProjectionCliTests
             "fixtures",
             "evidence",
             "minimal-dotnet.repository-evidence.json");
-        ProcessResult seed = await RunCliAsync(root, "estimate", evidence, "--no-rate");
+        ProcessResult seed = await FrozenSeedEstimateAsync(root, evidence);
         Assert.Equal(0, seed.ExitCode);
         string estimate = Path.Combine(Path.GetTempPath(), $"eh-candidate-{Guid.NewGuid():N}.json");
         try
@@ -75,7 +75,7 @@ public sealed class LogicalCandidateProjectionCliTests
             "fixtures",
             "evidence",
             "minimal-dotnet.repository-evidence.json");
-        ProcessResult seed = await RunCliAsync(root, "estimate", evidence, "--no-rate");
+        ProcessResult seed = await FrozenSeedEstimateAsync(root, evidence);
         string estimate = Path.Combine(Path.GetTempPath(), $"eh-candidate-{Guid.NewGuid():N}.json");
         try
         {
@@ -108,7 +108,7 @@ public sealed class LogicalCandidateProjectionCliTests
             "fixtures",
             "evidence",
             "minimal-dotnet.repository-evidence.json");
-        ProcessResult seed = await RunCliAsync(root, "estimate", evidence, "--no-rate");
+        ProcessResult seed = await FrozenSeedEstimateAsync(root, evidence);
         string estimate = Path.Combine(Path.GetTempPath(), $"eh-candidate-source-{Guid.NewGuid():N}.json");
         string output = Path.Combine(Path.GetTempPath(), $"eh-candidate-output-{Guid.NewGuid():N}.json");
         try
@@ -156,7 +156,7 @@ public sealed class LogicalCandidateProjectionCliTests
             "fixtures",
             "evidence",
             "minimal-dotnet.repository-evidence.json");
-        ProcessResult seed = await RunCliAsync(root, "estimate", evidence, "--no-rate");
+        ProcessResult seed = await FrozenSeedEstimateAsync(root, evidence);
         Assert.Equal(0, seed.ExitCode);
         string estimate = Path.Combine(Path.GetTempPath(), $"eh-manual-qa-{Guid.NewGuid():N}.json");
         try
@@ -339,9 +339,6 @@ public sealed class LogicalCandidateProjectionCliTests
         }
     }
 
-    private static Task<ProcessResult> RunCliAsync(string root, params string[] arguments) =>
-        RunAsync(root, "src/EffortHours.Cli", "efforthours.dll", arguments);
-
     private static Task<ProcessResult> RunCalibrationAsync(
         string root,
         params string[] arguments) => RunAsync(
@@ -402,6 +399,10 @@ public sealed class LogicalCandidateProjectionCliTests
             .Replace('\r', '\n');
         return $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized))).ToLowerInvariant()}";
     }
+
+    // Candidates are defined on frozen seed-rules/0.4.0 reports, which the maintainer tool reproduces.
+    private static Task<ProcessResult> FrozenSeedEstimateAsync(string root, string evidence) =>
+        RunCalibrationAsync(root, "candidate-benchmark-project", "--evidence", evidence, "--mode", "seed");
 
     private static string FindRepositoryRoot()
     {

@@ -99,10 +99,10 @@ public sealed partial class ChangePortfolioComparisonTests
         // Whole-document golden digests freeze every generated heading, table, chart,
         // fallback series, calculation, caveat, and findings section without a bulky fixture.
         Assert.Equal(
-            "sha256:d5e049afc441a15e6d7c2e8154a2bd5e03839c247943a4c8c92734aa533b9750",
+            "sha256:52d06e85d08020b3c6eb63504acc453de377c5a0499bc062d2222df1a2096af7",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(markdown));
         Assert.Equal(
-            "sha256:8ff87b35d64e6ef6a17322f6ddd6b02bd64d0d02bd088c5e9f83cd54656c55af",
+            "sha256:5373eb18b89b5b5eb3ca275f94087a16c18b343de3ec991953d05398619a8f51",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(findingsMarkdown));
     }
 
@@ -115,9 +115,9 @@ public sealed partial class ChangePortfolioComparisonTests
         {
             EstimatorVersion = "change-portfolio/0.6.3+change-seed/0.21.3+seed-rules/0.4.0",
         }, BuildOptions(manifest));
-        Assert.Equal("sha256:9594262726746c48592e01625ccb2c2420dbfffdb39164a2ffe86536a53eef7a",
+        Assert.Equal("sha256:1474c58d5abf8cfbdcaed8ef10dc492852ae23507e23f1b88e7457143936a5f1",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(ChangePortfolioComparisonMarkdownRenderer.Render(report)));
-        Assert.Equal("sha256:08b970b8d1942519eb9460e501b5760710c20b5f58f5ecb3b0c2d7bca1be401c",
+        Assert.Equal("sha256:119a39945cafb399b72699ee362ca0145c2a439c0c500625cdf7e664df5d186e",
             ChangePortfolioComparisonIdentity.ComputeTextDigest(ChangePortfolioComparisonMarkdownRenderer.Render(report with
             {
                 View = ChangePortfolioComparisonView.Findings,

@@ -24,7 +24,8 @@ internal static class CandidateBenchmarkProjectionRunner
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        EstimateReport seed = new SeedEstimator().Estimate(
+        // Candidates are defined on frozen seed-rules/0.4.0 reports, so the seed side reproduces it.
+        EstimateReport seed = SeedEstimator.CreateFrozenReproduction().Estimate(
             evidence,
             EstimationProfile.Implementation);
         EstimateReport output = seed;

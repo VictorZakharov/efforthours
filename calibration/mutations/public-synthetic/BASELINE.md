@@ -40,6 +40,20 @@ effort-label corpora, accuracy claims, or model-training data.
   cases and 62 assertions evaluated with unchanged `seed-rules/0.4.0`.
 - Standalone suite `docker-0.1.0` records the Docker/Compose expansion checkpoint:
   13 cases and 38 assertions evaluated with unchanged `seed-rules/0.4.0`.
+- Standalone successor suites `rust-0.2.0` (15 cases, 64 assertions) and
+  `php-0.2.0` (14 cases, 59 assertions) record the `seed-rules/0.5.0`
+  setup-scaled scopes checkpoint.
+
+`seed-rules/0.5.0` keeps every 0.4.0 numerical prior and scales the per-scope
+fixed setup and design base by the setup a scope adds (`ESTIMATION_MODEL.md`
+section 9.1.1). Re-estimating all 231 fixtures with it changes the repository
+totals of only the 18 multi-scope fixtures; single-scope fixtures are identical.
+Every assertion of every earlier suite still passes on the 0.5.0 candidates
+except seven per-package relations in `rust-0.1.0` (`rust-workspace-setup-*` and
+`rust-workspace-architecture`) and `php-0.1.0` (`php-workspace-setup-*`). Those
+relations encoded the flat per-package charge that the owner retired, so the
+successor suites replace them rather than relaxing them in place. All earlier
+suites and reports stay frozen at the estimator versions that produced them.
 
 The August 8, 2026 analyzer-precision reevaluation with `.NET` analyzer `0.3.2`
 and JavaScript analyzer `0.4.1` reproduced identical low, expected, and high
@@ -706,3 +720,14 @@ project builds or runs.
 Passing these relations prevents known perverse movements. It does not establish
 that any absolute hour or delta is numerically correct, and it does not make the
 seed estimator calibrated or production-ready.
+
+## Reproduce standalone successor suites rust-0.2.0 and php-0.2.0
+
+Generate each `rust-*` and `php-*` fixture, including
+`rust-workspace-real-setup`, with repository estimator `seed-rules/0.5.0` into
+`estimates/seed-rules-0.5.0/`. Then evaluate the exact candidate paths against
+`rust-0.2.0.suite.json` and `php-0.2.0.suite.json`, writing
+`baseline-seed-rules-0.5.0-rust-0.2.0.json` and
+`baseline-seed-rules-0.5.0-php-0.2.0.json`. Each result must disclose one
+candidate estimator version and zero failures: 15 cases and 64 assertions for
+Rust, 14 cases and 59 assertions for PHP.

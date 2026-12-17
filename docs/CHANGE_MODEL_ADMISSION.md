@@ -654,6 +654,13 @@ still charge seed per-scope priors for each crate, which is an owner model
 decision, not part of this revision. The revision remains experimental and
 uncalibrated; Stage A 0.6.0 is still the last admitted source baseline.
 
+Composed with repository `seed-rules/0.5.0`, Change estimates also stop charging a
+flat setup and design base when a change adds a scope that adds no setup: an
+added scope's setup and design items follow the repository rule. The same
+four-crate exact-move split falls further to 7.78/13.56/25.78 hours, and to
+11.90/20.63/37.96 when every new crate declares a build script, features, and
+dependencies, whose setup is still charged.
+
 ## `change-seed/0.22.0` static Unreal extension
 
 Version 0.22.0 adds Unreal Engine project scopes whose graph structure is inferred

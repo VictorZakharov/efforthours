@@ -57,7 +57,7 @@ public sealed class PythonCliTests
 
         using JsonDocument estimateDocument = JsonDocument.Parse(estimate.StandardOutput);
         Assert.Equal(
-            "seed-rules/0.4.0",
+            "seed-rules/0.5.0",
             estimateDocument.RootElement.GetProperty("estimatorVersion").GetString());
         Assert.Contains(
             estimateDocument.RootElement.GetProperty("categories").EnumerateArray(),

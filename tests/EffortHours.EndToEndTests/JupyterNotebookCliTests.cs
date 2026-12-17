@@ -51,7 +51,7 @@ public sealed class JupyterNotebookCliTests
 
         using JsonDocument estimateDocument = JsonDocument.Parse(estimate.StandardOutput);
         Assert.Equal(
-            "seed-rules/0.4.0",
+            "seed-rules/0.5.0",
             estimateDocument.RootElement.GetProperty("estimatorVersion").GetString());
         Assert.Contains(
             estimateDocument.RootElement.GetProperty("categories").EnumerateArray(),
@@ -89,7 +89,7 @@ public sealed class JupyterNotebookCliTests
         Assert.DoesNotContain("private-new-output", change.StandardOutput, StringComparison.Ordinal);
         using JsonDocument report = JsonDocument.Parse(change.StandardOutput);
         Assert.Equal(
-            "change-seed/0.23.0+seed-rules/0.4.0",
+            "change-seed/0.23.0+seed-rules/0.5.0",
             report.RootElement.GetProperty("estimatorVersion").GetString());
         Assert.Equal(0m, report.RootElement.GetProperty("totalEffort").GetProperty("expected").GetDecimal());
         Assert.Empty(report.RootElement.GetProperty("workItems").EnumerateArray());

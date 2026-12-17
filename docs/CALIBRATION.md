@@ -76,6 +76,47 @@ and material-category gates fail. The candidate is retired without test
 disclosure; no candidate is admitted or shipped, and `seed-rules/0.4.0` remains
 the product estimator and fallback.
 
+### Seed revision `seed-rules/0.5.0` (setup-scaled scopes)
+
+The owner directed that the flat per-scope setup and design charge be replaced by
+one that depends on how much setup a scope adds. `seed-rules/0.5.0` therefore keeps
+every 0.4.0 prior and changes only how many per-scope `project-setup` and
+`architecture-design` bases are charged (`ESTIMATION_MODEL.md` section 9.1.1). It
+is a structural seed revision, not a candidate model, a fitted correction, or an
+admission result. It remains the shipped estimator and fallback, experimental and
+uncalibrated.
+
+Its effect was measured only on open development material. The 15 development
+trees were re-fetched at their pinned commits and verified against their Git tree
+IDs; validation and test families, holdout custody, and the sealed
+`repository-total-assessment-cohort/1.0.0` cases were not opened or estimated.
+Both versions were run on identical evidence from the current analyzers, which
+already differ from the August record, so the 0.4.0 column reproduces the current
+scanner rather than the frozen 40,076.50-hour development total:
+
+| Development records (15) | `seed-rules/0.4.0` | `seed-rules/0.5.0` |
+| --- | ---: | ---: |
+| Expected total vs 40,564.00 reviewed hours | 39,644.25 | 39,513.25 |
+| Repository expected WAPE | `0.2287` | `0.2269` |
+| Aggregate bias | `-0.0227` | `-0.0259` |
+| Reviewed expected inside candidate interval | 14/15 | 14/15 |
+| Reviewed range fully covered | 13/15 | 13/15 |
+
+Twelve records fall by 1.00 to 42.75 hours (lit, FastEndpoints, Polly, and Oqtane
+change most); execa, fastify, and commander.js are unchanged. The revision is
+material for repositories built from many thin packages, which this development
+cohort barely contains, and immaterial to its totals. These are one-teacher
+development diagnostics, not validation evidence.
+
+Research candidates `logical-capability/0.3.0` (retired),
+`scope-marginality/0.1.0`, and `manual-qa-coding-ratio/0.1.0` are defined on
+`seed-rules/0.4.0` implementation reports and keep that identity. The library
+retains the 0.4.0 artifact as a frozen reproduction used only by the maintainer
+calibration tool: `candidate-benchmark-project --mode seed` emits the exact 0.4.0
+report that those candidates accept, and its pinned canonical bytes are unchanged.
+Product commands always use `seed-rules/0.5.0`. Rebasing any candidate onto 0.5.0
+would require a new candidate identity.
+
 That completed `repository-model-admission/1.0.0` attempt is retained as historical
 evidence, not the template for future candidates. Development strategy
 `repository-total-materiality/1.0.0` now makes source-backed repository totals

@@ -5,7 +5,7 @@
 Rust analyzer `0.1.1` and common scanner `0.2.10` provide an experimental,
 offline-only Rust/Cargo evidence path. Repository estimates reuse the unchanged
 `seed-rules/0.4.0` language-neutral source backbone and existing specialized
-priors. Current Change estimates use `change-seed/0.23.0+seed-rules/0.4.0`.
+priors. Current Change estimates use `change-seed/0.23.0+seed-rules/0.5.0`.
 
 No Rust-specific rate was fitted. The repository and Change paths are
 uncalibrated, the Rust Change extension is outside the admitted
@@ -120,6 +120,15 @@ formatting, exact-copy and conventional-exclusion behavior, workspace/package
 ownership, semantic and category directionality, FFI/build uncertainty, tests,
 and namesake rejection. This is qualitative safeguard evidence, not reviewed
 labels or absolute-hour calibration.
+
+Successor suite `rust-0.2.0` evaluates `seed-rules/0.5.0`. It replaces the four
+0.1.0 relations that required a flat setup and design charge for every local
+package with setup-scaled relations: workspace coordination and the dependent
+package's path-dependency wiring still add setup and design, an identity-only
+package adds no project setup of its own, and a new
+`rust-workspace-real-setup` state (build script, features, and lints) must add at
+least 0.75 expected setup hours. All 64 assertions pass; `rust-0.1.0` and its
+0.4.0 report remain frozen.
 
 The August 12, 2026 fresh-process synthetic million-line checkpoint used common
 scanner `0.2.10` and analyzer `0.1.0`. It analyzed 1,000,004 lines across 10,001

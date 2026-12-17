@@ -313,9 +313,11 @@ Rules convert well-understood repository facts into work units, enforce exclusio
 apply transparent productivity priors, and provide guardrails against impossible
 or perverse results.
 
-The current implementation is `seed-rules/0.4.0`. Its checked-in JSON artifact is
+The current implementation is `seed-rules/0.5.0`. Its checked-in JSON artifact is
 validated against the published seed-model schema and embedded for deterministic
-offline loading. Version 0.4.0 retains every 0.3.0 rule unchanged and adds the
+offline loading. Version 0.5.0 keeps every 0.4.0 numerical prior and scales the
+per-scope fixed setup and design base by the setup a scope actually adds
+(section 9.1.1). Version 0.4.0 retains every 0.3.0 rule unchanged and adds the
 language-neutral source backbone described in section 13. Version 0.3.0 retains
 every non-UI numerical prior from 0.2.1 and replaces the UI rule's physical
 asset-line driver with bounded semantic units. Version 0.2.1 remains the frozen
@@ -354,6 +356,42 @@ and conventional generated snapshots are excluded; seed rows collapse to bounded
 intent. Parser confidence and dialect confidence are explicit uncertainty inputs,
 not proof of validity for a selected database. No SQL-specific numerical prior was
 fit, and the SQL path remains uncalibrated. `SQL_ANALYSIS.md` defines limitations.
+
+#### 9.1.1 Setup-scaled scopes (`seed-rules/0.5.0`)
+
+Earlier versions charged every project or package scope the same fixed
+`project-setup` base (0.5 h plus 0.75 h per scope) and every production scope the
+same `architecture-design` base (0.5 h plus 1 h per scope), so splitting existing
+code into minimal packages, such as moving modules into new Cargo workspace crates
+with identity-only manifests, added about 2.5 hours per package without any new
+setup or design. Version 0.5.0 keeps those priors but scales the per-scope base by
+evidence the scope adds. The rule is ecosystem-neutral:
+
+- The first scope of each ecosystem (shallowest directory, production before
+  test, then identity) keeps the full base; a repository always needs one
+  complete project setup and structural design per ecosystem.
+- Each additional scope's setup share is `min(1, signals / 4)`. Signals are its
+  manifest and build-configuration content: dependencies and packages, framework
+  references, features, build scripts, crate types, plugins, annotation
+  processors, code generators, profiles, scripts, compiler configurations, compile
+  definitions, configuration variants, generation boundaries, autoload files, bin
+  entries, external and path repositories, embed/cgo/generation directives, build
+  constraints, local replacements, workspace members/declarations, unresolved
+  values, targets beyond the first, target frameworks beyond the first, compiler
+  options, and project-reference edges. A build system the ecosystem's primary
+  scope does not use counts as a full setup, because it is a new toolchain.
+- Each additional production scope's design share is
+  `min(1, (semantic boundary families + reference edges) / 2)`; public symbols
+  alone are not a boundary.
+- The share replaces the per-scope `scopes` or `production-scopes` driver
+  quantity. Every other driver is unchanged. A scope whose share is zero receives
+  no setup or design item at all, because the 0.5-hour item minimum would
+  otherwise reintroduce a fixed cost.
+
+Workspace coordination, packaging surfaces, build-tooling files, test tiers,
+specification comprehension, review, and manual validation keep their 0.4.0
+rules. This is an owner-directed structural revision, not a fitted calibration;
+`CALIBRATION.md` records its development measurement.
 
 The seed model combines a lower-rate general implementation backbone with explicit
 specialized work for API, UI, data, integration, security, validation, background,

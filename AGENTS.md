@@ -143,8 +143,10 @@ partition. Its nine-family strict-blind validation is complete. Candidate
 `0.0940` but fails six frozen gates covering median/family error, repository and
 target coverage, target width, and individual material-category agreement. The
 candidate is retired without test disclosure. Test remains sealed, no candidate
-is admitted or shipped, and `seed-rules/0.4.0` remains the product estimator and
-required fallback. The development-only uncertainty evaluator has measured the 11
+is admitted or shipped, and the seed estimator remains the product estimator and
+required fallback; it is now `seed-rules/0.5.0`, an owner-directed structural
+revision that keeps every 0.4.0 prior and scales per-scope setup and design by the
+setup a scope adds. The development-only uncertainty evaluator has measured the 11
 frozen scalar features with repository-held-out folds; none yet beats the symmetric
 baseline on coverage, normalized width, and interval miss together, so no interval
 model is frozen. A separate label-independent support profiler now covers all
@@ -175,7 +177,7 @@ estimates remain unchanged.
 Development candidate `manual-qa-coding-ratio/0.1.0` now replaces seed manual-QA
 items with dependency-linked 30/40/50 percent items over eligible expected coding
 effort. It is an experience-based, unvalidated correction candidate only:
-`seed-rules/0.4.0` remains shipped and existing labels are unchanged. Its
+the seed estimator remains shipped and existing labels are unchanged. Its
 anonymized real-case midpoint improves from 161.50 to 218.10 hours against a
 240.00-hour assessment, reducing absolute point error by 72.1%, while its inherited
 high bound worsens. The 15 candidate-blind packets and blank 955-decision compiler
@@ -194,7 +196,7 @@ interval research remains separate.
 
 Change EHE has only the limited Stage A logical admission described in
 `docs/CHANGE_MODEL_ADMISSION.md`; later ecosystem extensions remain experimental.
-Current source reports use `change-seed/0.19.0+seed-rules/0.4.0`, and current
+Current source reports use `change-seed/0.23.0+seed-rules/0.5.0`, and current
 portfolio reports use `change-portfolio/0.2.5`. Author-period manifests charge a
 deterministic 128-MiB exact in-window identity ledger per repository and account
 its scope in logical 1,024-row selection chunks, accept up to 256 repositories

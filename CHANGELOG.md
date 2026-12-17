@@ -48,10 +48,28 @@ may still change public contracts with explicit documentation.
   `33652fb`, 176 renames and 16 renamed project/solution files) falls from
   545.25/1,017.75/1,863.25 to 26.93/47.81/92.41 hours; a synthetic .NET project
   rename falls from 21.60 to 6.42 expected hours, below the 17.00 hours of writing
-  it. Seed priors
-  are unchanged, so each new crate still carries its documented setup and design
-  work, and repository estimates of a split workspace still charge per-scope
-  priors. Estimates remain experimental and uncalibrated.
+  it. Per-scope setup and design follow the repository seed rule below.
+  Estimates remain experimental and uncalibrated.
+
+- Repository estimator `seed-rules/0.5.0` (Change `change-seed/0.23.0+seed-rules/0.5.0`)
+  no longer charges a flat setup and design base for every project or package
+  scope. Each ecosystem's first scope keeps the full base; every additional scope
+  carries a share from the setup it adds (dependencies, features, build scripts,
+  plugins, profiles, scripts, extra targets or frameworks, a new build system,
+  reference wiring) and, for design, from its semantic boundaries and reference
+  edges. A scope that adds none gets no setup or design item. All 0.4.0 priors
+  are unchanged. A Rust crate split into four identity-only workspace crates
+  falls from 30.00/56.75/101.75 to 24.00/46.75/84.75 hours (one crate:
+  13.50/25.50/46.50, unchanged); when each new crate declares a build script,
+  features, and dependencies, it is 27.25/52.25/93.50 and that setup is still
+  charged. Only the 18 multi-scope mutation fixtures of 231 change, and on the 15
+  development calibration records the expected total moves 39,644.25 ->
+  39,513.25 hours (WAPE 0.2287 -> 0.2269, bias -0.0227 -> -0.0259, coverage
+  unchanged). Successor mutation suites `rust-0.2.0` and `php-0.2.0` replace the
+  seven relations that required the flat per-package charge. Research candidates
+  defined on 0.4.0 keep their identity: the maintainer calibration tool reproduces
+  exact `seed-rules/0.4.0` reports for them. Estimates remain experimental and
+  uncalibrated.
 
 ## 0.10.0-alpha.46 - 2026-11-28
 

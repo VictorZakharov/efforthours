@@ -9,7 +9,7 @@ directories; and two saved repository-evidence bundles. Portfolio reconciliation
 supports repeated PRs, multi-repository manifests, and bounded author-period
 selection under the separate `CHANGE_PORTFOLIOS.md` contract.
 
-Current source reports use `change-seed/0.23.0+seed-rules/0.4.0`. The model remains
+Current source reports use `change-seed/0.23.0+seed-rules/0.5.0`. The model remains
 experimental and is not empirically production-validated. Only the documented
 0.6.0 Stage A subset has passed a model-authored logical gate for eligible
 4-to-32-hour changes; later ecosystem extensions preserve those admitted rules but
@@ -420,9 +420,12 @@ carries `move-lineage:from:<path id>` and `move-lineage:retained-bytes:<n>` tags
 the retained share of trimmed line bytes applied to the real file size, so
 indentation is neither new nor deleted code, and only those bytes can transfer.
 The pairing is bounded (1 MiB per file, 4,096 comparisons per change) and needs
-source bodies; bodyless evidence keeps exact moves only. Setup and architecture
-for a genuinely added or removed scope follow the repository seed rule, and real
-new logic and real deletions outside the paired transfer remain represented.
+source bodies; bodyless evidence keeps exact moves only.
+Setup and architecture for an added or removed scope follow the repository seed
+rule: under `seed-rules/0.5.0` they scale with the setup the scope adds, so a new
+crate that is only an identity manifest around moved code adds none, while one
+with real dependencies, features, or build scripts still does. Real new logic and
+real deletions outside the paired transfer remain represented.
 
 The implemented C/C++ `change-seed/0.18.0` signature may ignore ordinary layout and non-documentation
 comments while preserving documentation, preprocessing directives and replacement
@@ -642,8 +645,8 @@ verification, and post-EHE pricing. They emit neither local repository paths nor
 source excerpts.
 
 The current source Change estimator identity is
-`change-seed/0.23.0+seed-rules/0.4.0`; the portfolio reconciler identity is
-`change-portfolio/0.6.5+change-seed/0.23.0+seed-rules/0.4.0`. Declared rewrite
+`change-seed/0.23.0+seed-rules/0.5.0`; the portfolio reconciler identity is
+`change-portfolio/0.6.5+change-seed/0.23.0+seed-rules/0.5.0`. Declared rewrite
 event allocation is an explicit portfolio policy, not a new source estimator or
 broader model admission. The earlier 0.6.0
 Change identity alone passed the experimental Stage A logical gate, and that

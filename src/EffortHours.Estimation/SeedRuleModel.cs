@@ -23,10 +23,15 @@ public sealed record SeedRuleCatalogInfo
 
 public static class SeedRuleCatalog
 {
-    private const string ResourceName = "EffortHours.Estimation.Models.SeedRules.0.4.0.json";
+    private const string ResourceName = "EffortHours.Estimation.Models.SeedRules.0.5.0.json";
+    private const string FrozenResourceName = "EffortHours.Estimation.Models.SeedRules.0.4.0.json";
 
     private static readonly Lazy<LoadedSeedRuleCatalog> Loaded = new(
-        Load,
+        () => Load(ResourceName),
+        LazyThreadSafetyMode.ExecutionAndPublication);
+
+    private static readonly Lazy<LoadedSeedRuleCatalog> Frozen = new(
+        () => Load(FrozenResourceName),
         LazyThreadSafetyMode.ExecutionAndPublication);
 
     public static SeedRuleCatalogInfo Info => Loaded.Value.Info;
@@ -35,12 +40,17 @@ public static class SeedRuleCatalog
 
     internal static SeedRuleModel Model => Loaded.Value.Model;
 
-    private static LoadedSeedRuleCatalog Load()
+    internal static LoadedSeedRuleCatalog Current => Loaded.Value;
+
+    /// <summary>The frozen seed-rules/0.4.0 artifact, kept only to reproduce research candidates defined on it.</summary>
+    internal static LoadedSeedRuleCatalog FrozenSeedRules040 => Frozen.Value;
+
+    private static LoadedSeedRuleCatalog Load(string resourceName)
     {
         Assembly assembly = typeof(SeedRuleCatalog).Assembly;
-        using Stream stream = assembly.GetManifestResourceStream(ResourceName)
+        using Stream stream = assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException(
-                $"Embedded seed-rule model '{ResourceName}' was not found.");
+                $"Embedded seed-rule model '{resourceName}' was not found.");
         using MemoryStream buffer = new();
         stream.CopyTo(buffer);
         byte[] bytes = buffer.ToArray();
@@ -166,7 +176,7 @@ public static class SeedRuleCatalog
         return errors;
     }
 
-    private sealed record LoadedSeedRuleCatalog(
+    internal sealed record LoadedSeedRuleCatalog(
         SeedRuleModel Model,
         string Json,
         SeedRuleCatalogInfo Info);

@@ -61,9 +61,9 @@ The repository already provides:
 - memory-only unit fixtures, process-level CLI and Git tests, file-budget gates,
   public calibration artifacts, and reproducible fresh-process benchmarks.
 
-This is an experimental public alpha. Repository `seed-rules/0.4.0` remains
+This is an experimental public alpha. Repository `seed-rules/0.5.0` remains
 uncalibrated. Current Change reports use
-`change-seed/0.21.2+seed-rules/0.4.0`, while only the documented 0.6.0 Stage A
+`change-seed/0.23.0+seed-rules/0.5.0`, while only the documented 0.6.0 Stage A
 subset has limited logical admission. No local ML model and no automatic host-
 review budget is admitted.
 
@@ -210,7 +210,9 @@ calibrate the shipped estimator, or support a production-readiness claim.
   gates fail across median/family error, repository and target coverage, target
   width, and material-category agreement. Do not relax a threshold, alter its
   uncertainty after seeing validation, or reuse its identity.
-- Keep `seed-rules/0.4.0` as the shipped estimator and mandatory fallback. The
+- Keep the seed estimator (now `seed-rules/0.5.0`, whose owner-directed
+  setup-scaled scopes revision changes no prior) as the shipped estimator and
+  mandatory fallback. The
   rejected challenger never reaches the one-time test, and no admission or
   production-readiness claim follows from its aggregate improvement.
 - Keep the current test source bodies, labels, seed estimates, challenger outputs,
