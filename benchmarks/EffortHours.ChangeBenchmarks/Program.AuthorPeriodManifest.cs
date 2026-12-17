@@ -102,28 +102,31 @@ public static partial class Program
         GitPortfolioBenchmarkFixture fixture,
         ChangePortfolioBenchmarkExecution execution)
     {
-        bool[] invariants = options.CombinedOnly
+        (string Name, bool Holds)[] invariants = options.CombinedOnly
             ?
             [
-                execution.RepositoryScopedSharedObject,
-                execution.FullyOverlappingHeadsPreserved,
-                execution.EmptyContributorPreserved,
-                execution.PrivacyBoundaryPreserved,
+                ("repository-scoped-shared-object", execution.RepositoryScopedSharedObject),
+                ("fully-overlapping-heads", execution.FullyOverlappingHeadsPreserved),
+                ("empty-contributor", execution.EmptyContributorPreserved),
+                ("privacy-boundary", execution.PrivacyBoundaryPreserved),
             ]
             :
             [
-                execution.IsolatedManifestReportsEquivalent,
-                execution.ManualBaselineEquivalent,
-                execution.ReorderedReportBytesEquivalent,
-                execution.RepositoryScopedSharedObject,
-                execution.FullyOverlappingHeadsPreserved,
-                execution.EmptyContributorPreserved,
-                execution.PrivacyBoundaryPreserved,
+                ("isolated-manifest-reports", execution.IsolatedManifestReportsEquivalent),
+                ("manual-baseline", execution.ManualBaselineEquivalent),
+                ("reordered-report-bytes", execution.ReorderedReportBytesEquivalent),
+                ("repository-scoped-shared-object", execution.RepositoryScopedSharedObject),
+                ("fully-overlapping-heads", execution.FullyOverlappingHeadsPreserved),
+                ("empty-contributor", execution.EmptyContributorPreserved),
+                ("privacy-boundary", execution.PrivacyBoundaryPreserved),
             ];
-        if (invariants.Any(value => !value))
+        string[] violated = [.. invariants.Where(invariant => !invariant.Holds).Select(invariant => invariant.Name)];
+        if (violated.Length > 0)
         {
             throw new InvalidOperationException(
-                "The author-period manifest benchmark violated a deterministic regression invariant.");
+                "The author-period manifest benchmark violated a deterministic regression invariant: " +
+                string.Join(", ", violated) + "." +
+                (execution.ReorderedReportDifference is { } difference ? $" Reordered report {difference}" : ""));
         }
 
         int expectedChanges = fixture.QualifyingCommitsPerRepository * fixture.Repositories.Count;
