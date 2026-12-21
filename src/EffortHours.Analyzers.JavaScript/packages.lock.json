@@ -4,17 +4,17 @@
     "net10.0": {
       "Acornima": {
         "type": "Direct",
-        "requested": "[1.9.4, )",
-        "resolved": "1.9.4",
-        "contentHash": "V0NJHuNoenRiqgcakd4Eiawjb5+Atkfz+E+AHrNQolkbM9I5MPi4II1BIORQrsYYEHn0fxP0ERWok3mZkeTYLw=="
+        "requested": "[1.9.5, )",
+        "resolved": "1.9.5",
+        "contentHash": "NSsyIqBBDPpK5bVKEoxoWoH9AeL8rYxqZGldgFPKJ2CZhKtfBQpZOcp5LSI33f9ZnC5BdnAGs8BsqfJyO3cfhQ=="
       },
       "Acornima.Extras": {
         "type": "Direct",
-        "requested": "[1.9.4, )",
-        "resolved": "1.9.4",
-        "contentHash": "bRHIPq4JA32ObtxP/gm89PrB14PmoDxyTeysa7MBX6QpKZI39pHq6VBG5od/7QMboQ5hXLTzyhO0pMKWnAz8qQ==",
+        "requested": "[1.9.5, )",
+        "resolved": "1.9.5",
+        "contentHash": "bus99xwdbZpQIEgJWvxtopa41gux8LkvtIkxnP9db9RI1ZGNaA6Icg+L+rNlljuY4LZbDLc02fGcE7NAYuSyPg==",
         "dependencies": {
-          "Acornima": "1.9.4"
+          "Acornima": "1.9.5"
         }
       },
       "Humanizer.Core": {
